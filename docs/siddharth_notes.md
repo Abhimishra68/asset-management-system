@@ -18,3 +18,7 @@ The AssetFlow platform is designed as an N-tier system separating presentation, 
 ## Data Dictionary and Constraints
 - **AssetTag Format**: `AF-\d{4}` (e.g. AF-0001) generated incrementally using sequential count checks to guarantee unique identifiers.
 - **Role Scoping**: Enforced via `@Roles(Role.Admin, Role.AssetManager, Role.DepartmentHead)` at the router level.
+
+## Allocation Conflicts and Prevention Rules
+- Allocation checks perform queries checking for active statuses.
+- Double-allocation is explicitly prevented by checking that status is 'Available' prior to execution.
