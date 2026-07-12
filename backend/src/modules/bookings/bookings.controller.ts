@@ -10,7 +10,7 @@ export class BookingsController {
 
   @Post()
   async create(@Body() dto: CreateBookingDto, @Req() req: any) {
-    return this.bookingsService.createBooking(dto, req.user.userId);
+    return this.bookingsService.createBooking(dto, req.user.id);
   }
 
   @Get('resource/:assetId/calendar')
@@ -24,11 +24,11 @@ export class BookingsController {
 
   @Get('my')
   async getMyBookings(@Req() req: any) {
-    return this.bookingsService.getMyBookings(req.user.userId);
+    return this.bookingsService.getMyBookings(req.user.id);
   }
 
   @Post(':id/cancel')
   async cancel(@Param('id') id: string, @Req() req: any) {
-    return this.bookingsService.cancelBooking(id, req.user.userId);
+    return this.bookingsService.cancelBooking(id, req.user.id);
   }
 }

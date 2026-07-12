@@ -27,7 +27,7 @@ export class MaintenanceController {
     if (file) {
       photoUrl = await this.minioService.uploadFile(file);
     }
-    return this.maintenanceService.createRequest(dto, req.user.userId, photoUrl);
+    return this.maintenanceService.createRequest(dto, req.user.id, photoUrl);
   }
 
   @Get()
@@ -38,13 +38,13 @@ export class MaintenanceController {
   @Post(':id/approve')
   @Roles(Role.Admin, Role.AssetManager)
   async approve(@Param('id') id: string, @Req() req: any) {
-    return this.maintenanceService.approveRequest(id, req.user.userId);
+    return this.maintenanceService.approveRequest(id, req.user.id);
   }
 
   @Post(':id/reject')
   @Roles(Role.Admin, Role.AssetManager)
   async reject(@Param('id') id: string, @Req() req: any) {
-    return this.maintenanceService.rejectRequest(id, req.user.userId);
+    return this.maintenanceService.rejectRequest(id, req.user.id);
   }
 
   @Post(':id/assign')

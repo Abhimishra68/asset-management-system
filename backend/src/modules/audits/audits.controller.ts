@@ -40,7 +40,7 @@ export class AuditsController {
     @Body() dto: UpdateAuditRecordDto,
     @Req() req: any
   ) {
-    return this.service.updateRecord(recordId, dto, req.user.userId);
+    return this.service.updateRecord(recordId, dto, req.user.id);
   }
 
   @Get(':id/discrepancy-report')

@@ -9,11 +9,11 @@ export class NotificationsController {
 
   @Get()
   async getMyNotifications(@Req() req: any) {
-    return this.service.getNotifications(req.user.userId);
+    return this.service.getNotifications(req.user.id);
   }
 
   @Post(':id/read')
   async read(@Param('id') id: string, @Req() req: any) {
-    return this.service.markAsRead(id, req.user.userId);
+    return this.service.markAsRead(id, req.user.id);
   }
 }
