@@ -23,3 +23,5 @@ The backend REST APIs are structured logically by feature namespaces.
 - Documentation: Describe auth controllers endpoints schema.
 
 - Documentation: Describe org setup tabs navigation flow.
+
+- Documentation: Detail category dynamic layout generation.
