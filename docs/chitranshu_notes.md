@@ -14,3 +14,10 @@ Testing covers validation of schema models, endpoint access control, and transac
 - Audits are generated dynamically based on Location contains string matches.
 - Missing and damaged asset records are evaluated, automatically logging issues in the discrepancy view.
 - Locking the cycle updates status flags to 'Lost' for verified discrepancies.
+
+## User Privilege Matrix Mapping
+- Enforced role segregation mappings:
+  - Admin: Setup master organization objects (Depts, Categories, Director promotions).
+  - Asset Manager: Registration, physical allocations, transfers/maintenance approvals.
+  - Department Head: Booking and requesting departmental resource transfers.
+  - Employee: Submitting requests and managing allocated units.
