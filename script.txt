@@ -1,0 +1,114 @@
+================================================================================
+                    ASSETFLOW DEMO WALKTHROUGH SCRIPT
+================================================================================
+Time Estimate: 3-5 Minutes
+Tone: Professional, Clear, Solution-Oriented
+
+[SCENE 1: INTRODUCTION & AUTHENTICATION]
+- Visuals: Showing the login page (http://localhost:5173/login). The form is 
+  styled in a sleek dark theme.
+- Action: Enter 'admin@company.com' and 'password123', then click "Sign In".
+- Script:
+  "Hello and welcome to the walkthrough of AssetFlow, an enterprise-grade Asset 
+   & Resource Management System. 
+   
+   To begin, I will log in to the portal using our administrative credentials. 
+   AssetFlow uses JSON Web Token authentication combined with granular 
+   Role-Based Access Control to guard resources."
+
+---
+
+[SCENE 2: REAL-TIME DASHBOARD]
+- Visuals: Showing the dashboard load. KPIs (Catalog Items, Available, 
+  Allocated, Under Maintenance) populate instantly with dynamic database records.
+- Action: Point cursor to the metrics and the sidebar.
+- Script:
+  "Upon logging in, we are greeted by the main Dashboard. 
+   All statistics here are loaded dynamically from our live Neon PostgreSQL 
+   database in real-time. We can see our catalog numbers, total active allocations, 
+   and maintenance workloads at a single glance. 
+   
+   On the left is our primary navigation shell, which is dynamically filtered 
+   based on the logged-in user's role."
+
+---
+
+[SCENE 3: ASSET DIRECTORY & LIVE FILTERS]
+- Visuals: Click on "Assets" in the sidebar. The asset list displays.
+- Action: Type a query in the search bar (e.g., 'Vehicles'), select a category 
+  filter, or click an asset (e.g. AF-0002) to open its details panel.
+- Script:
+  "Next, let's navigate to the Asset Directory. This screen displays our complete 
+   inventory list. We can search by name, code, or serial number, and filter by 
+   asset category. Clicking on any asset displays its details pane, showing its 
+   current holder status, metadata, condition, and a full chronological activity history log."
+
+---
+
+[SCENE 4: DYNAMIC ALLOCATIONS & STATE TRANSITIONS]
+- Visuals: Click on an available asset. Open the "Allocate Asset" panel.
+- Action: Select an employee from the directory and set a return date. Click "Allocate".
+- Script:
+  "Now, let's test a dynamic asset allocation. I will select an available asset, 
+   open the allocation form, choose a staff member, and click 'Allocate'. 
+   
+   Notice how the state immediately transitions from 'Available' to 'Allocated' 
+   in real-time, and the context-aware buttons now change to 'Return Asset' or 
+   'Request Transfer' actions. This reflects instantaneous database synchronization."
+
+---
+
+[SCENE 5: OWNERSHIP TRANSFER REQUESTS]
+- Visuals: Click "Request Transfer" on the allocated asset. Fill out target department/employee.
+- Action: Click "Request". Navigate to the "Transfer Requests" sidebar section.
+- Script:
+  "When an asset needs to move between departments or employees, a Transfer 
+   Request is generated. 
+   
+   We can view all pending transfers in our Transfer Approval Panel. Here, 
+   managers and admins can approve or reject transfer requests in one click. 
+   Approving a request updates the asset holder in the database instantly, keeping 
+   our records consistent."
+
+---
+
+[SCENE 6: MAINTENANCE KANBAN BOARD]
+- Visuals: Click "Maintenance" in the sidebar. Show the board columns (Pending, 
+  Assigned, In Progress, Resolved).
+- Action: Drag a card, or show the action buttons to "Assign", "Start Work", and 
+  "Resolve" a request.
+- Script:
+  "Asset maintenance is managed using a clean Kanban board. 
+   When a user submits a maintenance ticket with an optional photo upload, it arrives 
+   in the 'Pending' column. Managers can then assign engineers, start work, and mark 
+   tickets as resolved. Resolving a ticket updates the asset's condition dynamically."
+
+---
+
+[SCENE 7: STRUCTURED AUDIT CYCLES]
+- Visuals: Click "Audits" in the sidebar.
+- Action: 
+  - Leave 'Scope Location' empty and click 'Generate Cycle Sweeps' to show a new sweep.
+  - Select the new cycle. Show the 'Assign Auditor Staff' checklist.
+  - Type a name in the Auditor Search bar, check their name, and click 'Sync & Save Auditors'.
+  - Click 'Verified' or 'Missing' on one of the asset records in the checklist.
+- Script:
+  "Asset auditing is crucial for compliance. Admins can initiate audit cycles 
+   scoped to specific departments or location strings. 
+   
+   Once a sweep is active, admins can assign staff using our upgraded Searchable 
+   Auditor Selector. Toggling checkboxes and clicking 'Sync' saves their access privileges. 
+   
+   Assigned auditors can then walk the floor and evaluate assets as Verified, Missing, 
+   or Damaged. Any discrepancies are logged in a live Discrepancy Report."
+
+---
+
+[SCENE 8: OUTRO]
+- Visuals: Log out of the application, displaying the login form again.
+- Script:
+  "Once the audit is completed, the cycle is locked and closed, marking lost assets 
+   automatically. This concludes our functional walkthrough. AssetFlow ensures 
+   real-time consistency, comprehensive RBAC protection, and robust tracking. 
+   Thank you!"
+================================================================================
