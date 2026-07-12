@@ -1,114 +1,167 @@
 ================================================================================
-                    ASSETFLOW DEMO WALKTHROUGH SCRIPT
+                ASSETFLOW ENTERPRISE WALKTHROUGH DEMO SCRIPT
 ================================================================================
-Time Estimate: 3-5 Minutes
-Tone: Professional, Clear, Solution-Oriented
+Time Estimate: 6 to 8 Minutes
+Target Pace: Measured, articulate, explanatory
+Tone: Senior Software Engineer, Technical, Thorough
 
-[SCENE 1: INTRODUCTION & AUTHENTICATION]
-- Visuals: Showing the login page (http://localhost:5173/login). The form is 
-  styled in a sleek dark theme.
-- Action: Enter 'admin@company.com' and 'password123', then click "Sign In".
+[SCENE 1: SYSTEM OVERVIEW & ARCHITECTURE] (0:00 - 0:45)
+- Visuals: Display the Login screen (http://localhost:5173/login). Keep this open 
+  while explaining the stack.
+- Action: Point cursor to the page layout and title.
 - Script:
-  "Hello and welcome to the walkthrough of AssetFlow, an enterprise-grade Asset 
-   & Resource Management System. 
+  "Welcome to the demonstration of AssetFlow—a robust, enterprise-grade Asset and 
+   Resource Management system designed for modern org structures. 
    
-   To begin, I will log in to the portal using our administrative credentials. 
-   AssetFlow uses JSON Web Token authentication combined with granular 
-   Role-Based Access Control to guard resources."
-
----
-
-[SCENE 2: REAL-TIME DASHBOARD]
-- Visuals: Showing the dashboard load. KPIs (Catalog Items, Available, 
-  Allocated, Under Maintenance) populate instantly with dynamic database records.
-- Action: Point cursor to the metrics and the sidebar.
-- Script:
-  "Upon logging in, we are greeted by the main Dashboard. 
-   All statistics here are loaded dynamically from our live Neon PostgreSQL 
-   database in real-time. We can see our catalog numbers, total active allocations, 
-   and maintenance workloads at a single glance. 
+   Before we log in, let's talk about the architecture. AssetFlow is built as a 
+   monorepo separating concerns: the frontend is powered by React, TypeScript, 
+   and Vite with custom Tailwind components, and the backend is a NestJS application. 
+   For data storage, we use Prisma ORM connected to a high-availability Neon 
+   Serverless PostgreSQL database. 
    
-   On the left is our primary navigation shell, which is dynamically filtered 
-   based on the logged-in user's role."
+   To ensure complete security, all API endpoints are protected using JSON Web 
+   Tokens. We have implemented a Roles Guard that maps user roles—Admin, 
+   Asset Manager, Department Head, and Employee—to granular permissions."
 
 ---
 
-[SCENE 3: ASSET DIRECTORY & LIVE FILTERS]
-- Visuals: Click on "Assets" in the sidebar. The asset list displays.
-- Action: Type a query in the search bar (e.g., 'Vehicles'), select a category 
-  filter, or click an asset (e.g. AF-0002) to open its details panel.
+[SCENE 2: ROLE-BASED ACCESS CONTROL (RBAC) & LOGIN] (0:45 - 1:30)
+- Visuals: Enter 'admin@company.com' and 'password123'. Click Sign In. 
+  The dashboard loads.
+- Action: Navigate through the sidebar menu options.
 - Script:
-  "Next, let's navigate to the Asset Directory. This screen displays our complete 
-   inventory list. We can search by name, code, or serial number, and filter by 
-   asset category. Clicking on any asset displays its details pane, showing its 
-   current holder status, metadata, condition, and a full chronological activity history log."
-
----
-
-[SCENE 4: DYNAMIC ALLOCATIONS & STATE TRANSITIONS]
-- Visuals: Click on an available asset. Open the "Allocate Asset" panel.
-- Action: Select an employee from the directory and set a return date. Click "Allocate".
-- Script:
-  "Now, let's test a dynamic asset allocation. I will select an available asset, 
-   open the allocation form, choose a staff member, and click 'Allocate'. 
+  "I will now log in as the system Administrator. 
    
-   Notice how the state immediately transitions from 'Available' to 'Allocated' 
-   in real-time, and the context-aware buttons now change to 'Return Asset' or 
-   'Request Transfer' actions. This reflects instantaneous database synchronization."
-
----
-
-[SCENE 5: OWNERSHIP TRANSFER REQUESTS]
-- Visuals: Click "Request Transfer" on the allocated asset. Fill out target department/employee.
-- Action: Click "Request". Navigate to the "Transfer Requests" sidebar section.
-- Script:
-  "When an asset needs to move between departments or employees, a Transfer 
-   Request is generated. 
+   Once authenticated, our JWT is stored securely in localStorage, and the frontend 
+   auth store parses the token. Because we are logged in as an Admin, the sidebar 
+   navigation reveals all administrative modules: Transfer Requests, Org Setup, 
+   Audits, Analytics, and Activity Logs. 
    
-   We can view all pending transfers in our Transfer Approval Panel. Here, 
-   managers and admins can approve or reject transfer requests in one click. 
-   Approving a request updates the asset holder in the database instantly, keeping 
-   our records consistent."
+   If we were to log in as a standard Employee, these routes are blocked both on 
+   the client using React router guards, and on the backend using NestJS @Roles 
+   decorators, returning a 403 Forbidden error if unauthorized actions are attempted. 
+   This ensures complete isolation of administrative operations."
 
 ---
 
-[SCENE 6: MAINTENANCE KANBAN BOARD]
-- Visuals: Click "Maintenance" in the sidebar. Show the board columns (Pending, 
-  Assigned, In Progress, Resolved).
-- Action: Drag a card, or show the action buttons to "Assign", "Start Work", and 
-  "Resolve" a request.
+[SCENE 3: REAL-TIME ANALYTICS & MONITORING] (1:30 - 2:15)
+- Visuals: Click on "Dashboard" and then "Analytics" in the sidebar.
+- Action: Scroll down to show the Recharts graphs (utilization bar charts, department allocation pie charts, booking calendars).
 - Script:
-  "Asset maintenance is managed using a clean Kanban board. 
-   When a user submits a maintenance ticket with an optional photo upload, it arrives 
-   in the 'Pending' column. Managers can then assign engineers, start work, and mark 
-   tickets as resolved. Resolving a ticket updates the asset's condition dynamically."
+  "Looking at the Dashboard and Analytics page, we see real-time statistics. 
+   We have pre-seeded our Neon database with a heavy dataset to simulate a 
+   scale-ready enterprise workspace. We have 2,000 assets, 200 employees, 50 
+   departments, and hundreds of active bookings and maintenance tickets.
+   
+   The analytics charts are generated using Recharts on the frontend, mapping 
+   data retrieved from specialized aggregation endpoints. These endpoints query 
+   our database to fetch department allocations, booking heatmaps, and utilization rates, 
+   allowing operations managers to make data-driven logistics decisions."
 
 ---
 
-[SCENE 7: STRUCTURED AUDIT CYCLES]
+[SCENE 4: CATEGORY SCHEMAS & ASSET REGISTER] (2:15 - 3:15)
+- Visuals: Click "Assets" in the sidebar, then click the "Register Asset" button (+ symbol).
+- Action: Select a category (e.g., 'Laptops'), and show how custom fields load.
+- Script:
+  "Let's visit the Assets Directory and click 'Register Asset'. 
+   
+   One of the core features of AssetFlow is its Dynamic Category Schema. 
+   Instead of forcing assets into rigid columns, each category can have custom 
+   metadata fields defined in JSON format inside the Category database model. 
+   
+   Notice that when I select 'Laptops', fields like 'Processor Type' or 'RAM' 
+   appear dynamically in the UI. When I select 'Vehicles', fields like 'License 
+   Plate' or 'Fuel Type' render instead. 
+   
+   When we register an asset, we also support drag-and-drop file uploading for 
+   photos and documents. The backend uses a custom MinIO S3 integration. If MinIO 
+   is offline or unavailable, the backend automatically transitions to local mock-upload 
+   stubs, preventing any system crashes and ensuring seamless local development."
+
+---
+
+[SCENE 5: ALLOCATION LIFECYCLE & BACKGROUND CRON TASKS] (3:15 - 4:15)
+- Visuals: Click on an available asset in the directory table. Open its detail panel.
+- Action: Click "Allocate Asset". Fill out employee ID, location, return date, and click Allocate.
+- Script:
+  "Let's test an allocation flow. I will select this available laptop, click 
+   'Allocate Asset', select our employee, set an expected return date, and submit.
+   
+   The database state instantly updates. The asset is marked as 'Allocated' and linked 
+   to the employee. 
+   
+   To maintain asset returns, AssetFlow runs an automated background cron job 
+   in NestJS every hour. This cron task queries all active allocations, compares 
+   the expected return date with the current timestamp, and automatically flags 
+   overdue items, sending in-app notification indicators to both the employee and the manager."
+
+---
+
+[SCENE 6: OWNERSHIP TRANSFER REQUESTS & WEBSOCKETS] (4:15 - 5:00)
+- Visuals: On the allocated asset details, click "Request Transfer". Fill in the form and submit. 
+  Then navigate to the "Transfer Requests" list in the sidebar.
+- Action: Click approve on a pending transfer request.
+- Script:
+  "When an asset needs to be reallocated between departments or employees, 
+   instead of doing it manually, employees or heads can submit a Transfer Request. 
+   
+   I will submit a request to transfer this asset. 
+   
+   Let's navigate to the 'Transfer Requests' approval panel. Admins and managers 
+   can inspect the pending queue here. When I click 'Approve', a backend database 
+   transaction updates the allocation record, and triggers a real-time event. 
+   Using WebSockets via Socket.io, the system instantly broadcasts in-app alerts 
+   to the new owner and the departments involved, updating their dashboard counters 
+   without requiring a page refresh."
+
+---
+
+[SCENE 7: STRUCTURED AUDIT CYCLES & SEARCHABLE AUDITORS] (5:00 - 6:00)
 - Visuals: Click "Audits" in the sidebar.
-- Action: 
-  - Leave 'Scope Location' empty and click 'Generate Cycle Sweeps' to show a new sweep.
-  - Select the new cycle. Show the 'Assign Auditor Staff' checklist.
-  - Type a name in the Auditor Search bar, check their name, and click 'Sync & Save Auditors'.
-  - Click 'Verified' or 'Missing' on one of the asset records in the checklist.
+- Action:
+  - Generate a new cycle sweep by entering 'HQ' as location and selecting a date range.
+  - In the "Assign Auditor Staff" box, type a query in the search bar, toggle a checkbox, and click "Sync & Save Auditors".
+  - In the Checklist area, click "Verified" on one asset and "Missing" on another.
 - Script:
-  "Asset auditing is crucial for compliance. Admins can initiate audit cycles 
-   scoped to specific departments or location strings. 
+  "Now, let's explore the Auditing module. This module enables structured physical 
+   inventory sweeps. 
    
-   Once a sweep is active, admins can assign staff using our upgraded Searchable 
-   Auditor Selector. Toggling checkboxes and clicking 'Sync' saves their access privileges. 
+   Admins can generate audit cycles scoped to specific departments or locations. 
+   For example, we can scope a sweep to all assets in 'HQ Room'.
    
-   Assigned auditors can then walk the floor and evaluate assets as Verified, Missing, 
-   or Damaged. Any discrepancies are logged in a live Discrepancy Report."
+   To manage who conducts the audit, we have built a searchable auditor assignment system. 
+   Admins can search the entire employee directory, check staff checkboxes, and click 
+   'Sync & Save Auditors'. The backend runs a clean database sync transaction, clearing 
+   previous assignments and inserting new ones atomically. 
+   
+   Assigned auditors can then tick items off. Marking an asset as 'Missing' flags a 
+   discrepancy. When the cycle is closed, all missing items are automatically locked 
+   and marked as 'Lost' in the inventory system."
 
 ---
 
-[SCENE 8: OUTRO]
-- Visuals: Log out of the application, displaying the login form again.
+[SCENE 8: MAINTENANCE KANBAN & RESOLUTION FLOW] (6:00 - 6:45)
+- Visuals: Click "Maintenance" in the sidebar. Show the Kanban columns.
+- Action: Drag a card, or click the action buttons to "Assign", "Start", or "Resolve" a ticket.
 - Script:
-  "Once the audit is completed, the cycle is locked and closed, marking lost assets 
-   automatically. This concludes our functional walkthrough. AssetFlow ensures 
-   real-time consistency, comprehensive RBAC protection, and robust tracking. 
-   Thank you!"
+  "Finally, we have the Maintenance Kanban board. 
+   When assets are flagged as damaged or undergo routine servicing, a maintenance ticket 
+   is opened, shifting the asset's status to 'UnderMaintenance' and preventing it 
+   from being booked or allocated.
+   
+   Engineers can move tickets through Kanban stages: Pending, Assigned, In Progress, 
+   and Resolved. Resolving a ticket updates the repair logs, records the cost, 
+   and automatically transitions the asset's status back to 'Available' in the catalog."
+
+---
+
+[SCENE 9: OUTRO] (6:45 - 7:15)
+- Visuals: Log out, returning to the login screen.
+- Script:
+  "This concludes our walkthrough. AssetFlow represents a resilient, full-stack 
+   solution built with NestJS, React, WebSockets, and Neon Serverless Postgres, 
+   combining complex relational workflows with responsive, real-time user experiences. 
+   
+   Thank you for your time!"
 ================================================================================
