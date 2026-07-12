@@ -31,3 +31,10 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}) {
 export function hasSession(): boolean {
   return !!localStorage.getItem('accessToken');
 }
+
+/**
+ * Utility helper to retrieve the stored authorization token.
+ */
+export function getSessionToken(): string | null {
+  return localStorage.getItem('accessToken');
+}
