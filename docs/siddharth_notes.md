@@ -30,3 +30,5 @@ The AssetFlow platform is designed as an N-tier system separating presentation, 
 - Documentation: Detail custom schema attributes mapping logic.
 
 - Documentation: Detail asset tag generation sequence.
+
+- Documentation: Describe allocation conflict rules implementation.
