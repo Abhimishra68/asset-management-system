@@ -21,3 +21,5 @@ Testing covers validation of schema models, endpoint access control, and transac
   - Asset Manager: Registration, physical allocations, transfers/maintenance approvals.
   - Department Head: Booking and requesting departmental resource transfers.
   - Employee: Submitting requests and managing allocated units.
+
+- Documentation: Detail E2E manual walkthrough instructions.
