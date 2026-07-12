@@ -1,0 +1,12 @@
+# Anand's Technical Integration Notes
+
+## API Routing & Controller Mapping
+The backend REST APIs are structured logically by feature namespaces.
+
+### 1. Authentication (`/auth`)
+- `/auth/signup` (POST): Accepts email, name, password, creates default Employee role.
+- `/auth/login` (POST): Returns access tokens and refresh tokens.
+
+### 2. Organization Management (`/org`)
+- `/org/departments` (GET, POST, PUT): Administers department structures and department heads.
+- `/org/categories` (GET, POST, PUT): Manages categories and their JSON custom schema definitions.
