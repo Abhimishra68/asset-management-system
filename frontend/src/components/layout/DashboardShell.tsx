@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
+import { apiFetch } from '../../utils/api';
+import { io } from 'socket.io-client';
 import { Role } from '@assetflow/shared';
 import { 
   LayoutDashboard, 
@@ -15,7 +17,8 @@ import {
   ChevronRight, 
   Menu,
   X,
-  User
+  User,
+  Check
 } from 'lucide-react';
 
 export const DashboardShell: React.FC = () => {
@@ -24,10 +27,59 @@ export const DashboardShell: React.FC = () => {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
+  // Real-time notifications state
+  const [notifications, setNotifications] = useState<any[]>([]);
+  const [showNotifications, setShowNotifications] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+
+    // 1. Fetch historical notifications
+    const fetchNotifications = async () => {
+      try {
+        const data = await apiFetch('/notifications');
+        setNotifications(data || []);
+      } catch (err) {
+        console.error('Failed to load notifications history:', err);
+      }
+    };
+    fetchNotifications();
+
+    // 2. Connect via Socket.io
+    const socketUrl = window.location.hostname === 'localhost' ? 'http://localhost:3000' : window.location.origin;
+    const socket = io(socketUrl, {
+      query: { userId: user.id },
+      transports: ['websocket'],
+    });
+
+    socket.on('connect', () => {
+      console.log('Connected to real-time notification socket gateway');
+    });
+
+    socket.on('notification', (newNotif) => {
+      setNotifications(prev => [newNotif, ...prev]);
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [user]);
+
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
+
+  const markAsRead = async (id: string) => {
+    try {
+      await apiFetch(`/notifications/${id}/read`, { method: 'POST' });
+      setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n));
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const unreadCount = notifications.filter(n => !n.isRead).length;
 
   const navItems = [
     { name: 'Dashboard', path: '/', icon: LayoutDashboard, roles: [Role.Admin, Role.AssetManager, Role.DepartmentHead, Role.Employee] },
@@ -107,7 +159,7 @@ export const DashboardShell: React.FC = () => {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Topbar */}
-        <header className="flex items-center justify-between h-16 px-6 bg-slate-900/50 border-b border-slate-800 backdrop-blur-md">
+        <header className="flex items-center justify-between h-16 px-6 bg-slate-900/50 border-b border-slate-800 backdrop-blur-md relative">
           <button 
             onClick={() => setSidebarOpen(true)}
             className="lg:hidden text-slate-400 hover:text-white p-1 rounded-lg border border-slate-800 bg-slate-900"
@@ -122,13 +174,49 @@ export const DashboardShell: React.FC = () => {
           </div>
 
           {/* Action Icons */}
-          <div className="flex items-center gap-4">
-            {/* Notification Placeholder */}
+          <div className="flex items-center gap-4 relative">
+            {/* Notification Dropdown */}
             <div className="relative">
-              <button className="p-2 text-slate-400 hover:text-slate-200 rounded-lg border border-slate-800 bg-slate-900/50 hover:bg-slate-900 transition-all duration-200">
+              <button 
+                onClick={() => setShowNotifications(!showNotifications)}
+                className="p-2 text-slate-400 hover:text-slate-200 rounded-lg border border-slate-800 bg-slate-900/50 hover:bg-slate-900 transition-all duration-200 relative"
+              >
                 <Bell size={18} />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full"></span>
+                {unreadCount > 0 && (
+                  <span className="absolute top-1 right-1 w-4 h-4 bg-emerald-500 rounded-full text-[9px] font-bold text-slate-950 flex items-center justify-center">
+                    {unreadCount}
+                  </span>
+                )}
               </button>
+
+              {showNotifications && (
+                <div className="absolute right-0 mt-2 w-80 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl z-50 overflow-hidden">
+                  <div className="p-4 border-b border-slate-800 bg-slate-950/80 flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">Inbox Notifications</span>
+                    <span className="text-[10px] text-slate-500 font-medium">Real-time alerts</span>
+                  </div>
+                  <div className="max-h-[300px] overflow-y-auto divide-y divide-slate-850">
+                    {notifications.length === 0 ? (
+                      <div className="p-6 text-center text-xs text-slate-500">Inbox is empty. All caught up!</div>
+                    ) : (
+                      notifications.map(n => (
+                        <div 
+                          key={n.id} 
+                          onClick={() => markAsRead(n.id)}
+                          className={`p-4 text-xs cursor-pointer transition-all ${n.isRead ? 'bg-transparent text-slate-400' : 'bg-emerald-500/5 text-slate-200 hover:bg-emerald-500/10'}`}
+                        >
+                          <div className="flex justify-between items-start gap-2">
+                            <span className="font-semibold block text-slate-300">{n.type}</span>
+                            {!n.isRead && <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full mt-1.5"></span>}
+                          </div>
+                          <p className="mt-1 text-slate-400 leading-normal">{n.message}</p>
+                          <span className="block text-[9px] text-slate-600 mt-2">{new Date(n.createdAt).toLocaleTimeString()}</span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </header>
