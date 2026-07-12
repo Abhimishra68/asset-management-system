@@ -35,3 +35,5 @@ Testing covers validation of schema models, endpoint access control, and transac
 - Documentation: Describe close audit cycle asset status locks.
 
 - Documentation: Detail user privilege matrix validation cases.
+
+- Documentation: Document maintenance board staged transitions.
