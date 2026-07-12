@@ -24,3 +24,10 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}) {
 
   return response.json();
 }
+
+/**
+ * Utility check to determine if the user has an active session token.
+ */
+export function hasSession(): boolean {
+  return !!localStorage.getItem('accessToken');
+}
