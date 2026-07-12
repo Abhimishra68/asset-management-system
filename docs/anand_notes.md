@@ -19,3 +19,5 @@ The backend REST APIs are structured logically by feature namespaces.
 ## MinIO Storage & Fallback Integration
 - The file upload system connects to local MinIO endpoints via the S3 JS SDK client.
 - When MinIO is unavailable, the fallback logic handles returns seamlessly with local url string mocks.
+
+- Documentation: Describe auth controllers endpoints schema.
