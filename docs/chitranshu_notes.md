@@ -23,3 +23,5 @@ Testing covers validation of schema models, endpoint access control, and transac
   - Employee: Submitting requests and managing allocated units.
 
 - Documentation: Detail E2E manual walkthrough instructions.
+
+- Documentation: Describe asset audit sweep scoping filters.
