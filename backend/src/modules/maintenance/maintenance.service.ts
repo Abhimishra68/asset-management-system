@@ -108,7 +108,7 @@ export class MaintenanceService {
         },
         include: { asset: true },
       });
-    });
+    }, { timeout: 15000 });
   }
 
   /**
@@ -216,7 +216,7 @@ export class MaintenanceService {
         data: { status: MaintenanceStatus.Resolved },
         include: { asset: true },
       });
-    });
+    }, { timeout: 15000 });
   }
 
   /**

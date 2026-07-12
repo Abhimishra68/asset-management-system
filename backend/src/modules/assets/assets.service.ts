@@ -191,7 +191,7 @@ export class AssetsService {
       });
 
       return allocation;
-    });
+    }, { timeout: 15000 });
   }
 
   /**
@@ -240,7 +240,7 @@ export class AssetsService {
       });
 
       return { success: true };
-    });
+    }, { timeout: 15000 });
   }
 
   /**
@@ -340,7 +340,7 @@ export class AssetsService {
       });
 
       return completedRequest;
-    });
+    }, { timeout: 15000 });
   }
 
   /**

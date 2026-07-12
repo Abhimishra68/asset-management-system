@@ -89,7 +89,7 @@ export class AuditsService {
         where: { id: cycle.id },
         include: { records: { include: { asset: true } } },
       });
-    });
+    }, { timeout: 15000 });
   }
 
   /**
@@ -237,6 +237,6 @@ export class AuditsService {
         where: { id },
         include: { records: { include: { asset: true } } },
       });
-    });
+    }, { timeout: 15000 });
   }
 }
