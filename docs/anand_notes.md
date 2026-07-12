@@ -10,3 +10,8 @@ The backend REST APIs are structured logically by feature namespaces.
 ### 2. Organization Management (`/org`)
 - `/org/departments` (GET, POST, PUT): Administers department structures and department heads.
 - `/org/categories` (GET, POST, PUT): Manages categories and their JSON custom schema definitions.
+
+## WebSocket Connection & Events
+- Real-time alerts utilize Socket.io gateway handlers.
+- Clients subscribe to room identifiers formatted as `user-<userId>` upon session initiation.
+- Events like `allocation_created`, `transfer_requested`, and `transfer_approved` are pushed to targets.
