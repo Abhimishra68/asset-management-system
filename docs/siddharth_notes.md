@@ -26,3 +26,5 @@ The AssetFlow platform is designed as an N-tier system separating presentation, 
 - Documentation: Detail role privileges for Admin level users.
 
 - Documentation: Describe Asset status workflow transitions.
+
+- Documentation: Detail custom schema attributes mapping logic.
