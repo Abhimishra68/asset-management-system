@@ -9,3 +9,8 @@ Testing covers validation of schema models, endpoint access control, and transac
 
 ### 2. Validation Constraints
 - Checked API inputs to prevent conflicts, duplicate bookings, or unauthorized data access.
+
+## Scoped Audit Sweep & Discrepancies
+- Audits are generated dynamically based on Location contains string matches.
+- Missing and damaged asset records are evaluated, automatically logging issues in the discrepancy view.
+- Locking the cycle updates status flags to 'Lost' for verified discrepancies.
