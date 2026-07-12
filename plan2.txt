@@ -1,0 +1,672 @@
+# AssetFlow — Full Final Document (Phase 1–4, Free Tools Only)
+
+## Stack — All Free/Open-Source
+
+| Layer | Tool | Why free |
+|---|---|---|
+| Backend | NestJS + TypeScript | Open source, MIT license |
+| Database | PostgreSQL | Open source, self-hosted or free tier |
+| ORM | Prisma | Open source |
+| Frontend | React + Vite + TypeScript | Open source |
+| Styling | Tailwind CSS + shadcn/ui | Open source, shadcn is copy-paste code (no license fee) |
+| Server state | TanStack Query | Open source |
+| Client state | Zustand | Open source |
+| Real-time | Socket.io | Open source |
+| File storage | MinIO (self-hosted S3-compatible) | Open source, no AWS bill |
+| Auth | Passport.js + JWT (jsonwebtoken) + bcrypt | Open source |
+| Search | PostgreSQL pg_trgm extension | Built into Postgres, free |
+| Charts | Recharts | Open source |
+| Drag-drop | dnd-kit | Open source |
+| Deployment (hackathon) | Render.com free tier / Railway free tier / local Docker | Free tiers sufficient for a demo |
+| DB hosting (hackathon) | Supabase free tier (Postgres) or local Docker Postgres | Free tier: 500MB DB, enough for 5000-user demo data |
+| Version control | GitHub free | Free for public/private repos |
+
+No paid API keys, no paid database tier, no paid hosting required to build and demo this end-to-end.
+
+---
+
+## Database: PostgreSQL (confirmed)
+
+Reasons already established: relational integrity across 12+ linked tables, `EXCLUDE USING gist` for booking-overlap enforcement, `SELECT FOR UPDATE` for allocation-conflict safety, `JSONB` for dynamic category fields, `pg_trgm` for fuzzy search, native aggregate queries for analytics. Run it free via **Docker locally** during development, and **Supabase free tier** or **Railway free tier** for the deployed demo.
+
+---
+
+## Full Prisma Schema (paste once, used by all 4 phases)
+
+```prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  Employee
+  DepartmentHead
+  AssetManager
+  Admin
+}
+
+enum Status {
+  Active
+  Inactive
+}
+
+enum AssetStatus {
+  Available
+  Allocated
+  Reserved
+  UnderMaintenance
+  Lost
+  Retired
+  Disposed
+}
+
+enum AllocationStatus {
+  Active
+  Returned
+  Overdue
+}
+
+enum TransferStatus {
+  Requested
+  Approved
+  Rejected
+  Completed
+}
+
+enum BookingStatus {
+  Upcoming
+  Ongoing
+  Completed
+  Cancelled
+}
+
+enum MaintenanceStatus {
+  Pending
+  Approved
+  Rejected
+  TechnicianAssigned
+  InProgress
+  Resolved
+}
+
+enum AuditCycleStatus {
+  Open
+  Closed
+}
+
+enum AuditResult {
+  Verified
+  Missing
+  Damaged
+}
+
+model Department {
+  id            String       @id @default(uuid())
+  name          String
+  parentId      String?
+  parent        Department?  @relation("DeptHierarchy", fields: [parentId], references: [id])
+  children      Department[] @relation("DeptHierarchy")
+  headId        String?
+  head          Employee?    @relation("DeptHead", fields: [headId], references: [id])
+  status        Status       @default(Active)
+  employees     Employee[]   @relation("EmployeeDept")
+  createdAt     DateTime     @default(now())
+}
+
+model AssetCategory {
+  id            String   @id @default(uuid())
+  name          String
+  customFields  Json?
+  assets        Asset[]
+  createdAt     DateTime @default(now())
+}
+
+model Employee {
+  id            String       @id @default(uuid())
+  name          String
+  email         String       @unique
+  passwordHash  String
+  departmentId  String?
+  department    Department?  @relation("EmployeeDept", fields: [departmentId], references: [id])
+  role          Role         @default(Employee)
+  status        Status       @default(Active)
+  headOf        Department[] @relation("DeptHead")
+  createdAt     DateTime     @default(now())
+
+  @@index([email])
+  @@index([departmentId, role])
+}
+
+model Asset {
+  id               String        @id @default(uuid())
+  assetTag         String        @unique
+  name             String
+  categoryId       String
+  category         AssetCategory @relation(fields: [categoryId], references: [id])
+  serialNumber     String?
+  acquisitionDate  DateTime?
+  acquisitionCost  Decimal?
+  condition        String?
+  location         String?
+  photoUrls        String[]
+  documentUrls     String[]
+  isBookable       Boolean       @default(false)
+  qrCode           String        @unique @default(uuid())
+  status           AssetStatus   @default(Available)
+  allocations      Allocation[]
+  bookings         Booking[]
+  maintenance      MaintenanceRequest[]
+  auditRecords     AuditRecord[]
+  createdAt        DateTime      @default(now())
+
+  @@index([status, categoryId])
+  @@index([assetTag, serialNumber, name])
+}
+
+model Allocation {
+  id                   String            @id @default(uuid())
+  assetId              String
+  asset                Asset             @relation(fields: [assetId], references: [id])
+  holderType           String
+  holderId             String
+  allocatedAt          DateTime          @default(now())
+  expectedReturnDate   DateTime?
+  returnedAt           DateTime?
+  conditionCheckinNotes String?
+  status               AllocationStatus  @default(Active)
+
+  @@index([expectedReturnDate])
+  @@index([assetId, status])
+}
+
+model TransferRequest {
+  id           String         @id @default(uuid())
+  assetId      String
+  fromHolderId String
+  toHolderId   String
+  requestedBy  String
+  approvedBy   String?
+  status       TransferStatus @default(Requested)
+  createdAt    DateTime       @default(now())
+}
+
+model Booking {
+  id              String        @id @default(uuid())
+  resourceAssetId String
+  asset           Asset         @relation(fields: [resourceAssetId], references: [id])
+  bookedById      String
+  startTime       DateTime
+  endTime         DateTime
+  status          BookingStatus @default(Upcoming)
+  createdAt       DateTime      @default(now())
+
+  @@index([resourceAssetId, startTime, endTime])
+}
+
+model MaintenanceRequest {
+  id                     String             @id @default(uuid())
+  assetId                String
+  asset                  Asset              @relation(fields: [assetId], references: [id])
+  raisedById             String
+  issueDescription       String
+  priority               String
+  photoUrl               String?
+  approvedById           String?
+  technicianAssignedId   String?
+  status                 MaintenanceStatus  @default(Pending)
+  createdAt              DateTime           @default(now())
+}
+
+model AuditCycle {
+  id                  String            @id @default(uuid())
+  scopeDepartmentId   String?
+  scopeLocation       String?
+  dateRangeStart      DateTime
+  dateRangeEnd        DateTime
+  status              AuditCycleStatus  @default(Open)
+  assignments         AuditAssignment[]
+  records             AuditRecord[]
+  createdAt           DateTime          @default(now())
+}
+
+model AuditAssignment {
+  id           String     @id @default(uuid())
+  auditCycleId String
+  auditCycle   AuditCycle @relation(fields: [auditCycleId], references: [id])
+  auditorId    String
+}
+
+model AuditRecord {
+  id           String       @id @default(uuid())
+  auditCycleId String
+  auditCycle   AuditCycle   @relation(fields: [auditCycleId], references: [id])
+  assetId      String
+  asset        Asset        @relation(fields: [assetId], references: [id])
+  result       AuditResult?
+
+  @@index([auditCycleId, result])
+}
+
+model Notification {
+  id          String   @id @default(uuid())
+  recipientId String
+  type        String
+  message     String
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([recipientId, isRead])
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  timestamp  DateTime @default(now())
+
+  @@index([actorId, entityType, timestamp])
+}
+```
+
+Enable extensions in a migration:
+```sql
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+CREATE INDEX asset_search_trgm_idx ON "Asset" USING gin (("assetTag" || ' ' || "serialNumber" || ' ' || name) gin_trgm_ops);
+ALTER TABLE "Booking" ADD CONSTRAINT no_overlap
+  EXCLUDE USING gist ("resourceAssetId" WITH =, tsrange("startTime", "endTime") WITH &&)
+  WHERE (status IN ('Upcoming','Ongoing'));
+```
+
+---
+
+## Free Local/Deployment Setup
+
+```
+Postgres (dev):    docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=devpass postgres:16
+Postgres (demo):   Supabase free tier (supabase.com) — 500MB, no card required
+MinIO (dev+demo):  docker run -d -p 9000:9000 -p 9001:9001 minio/minio server /data --console-address ":9001"
+Backend hosting:   Render.com free web service tier, or Railway free tier
+Frontend hosting:  Vercel free tier or Netlify free tier
+```
+
+---
+
+# PHASE 1 — Foundation (Sequential, Days 1–2)
+
+**Scope:** `/modules/auth`, `/modules/org-setup`, `/packages/shared`, root frontend shell, full schema.
+
+### Prompt
+
+```
+Build the foundation layer for AssetFlow using 100% free/open-source tools:
+NestJS + TypeScript + Prisma + PostgreSQL (Docker/Supabase free tier) for 
+backend; React + TypeScript + Vite + Tailwind + shadcn/ui for frontend.
+
+TASK 1 — Implement the full Prisma schema exactly as specified [paste schema 
+above]. Run migration. Enable pg_trgm and btree_gist extensions and the 
+Booking overlap EXCLUDE constraint in the same migration.
+
+TASK 2 — Auth module:
+- POST /auth/signup — creates Employee role ONLY, ignore any role field sent 
+  in request body
+- POST /auth/login — bcrypt-compare password (cost 12), return access token 
+  (15min, jsonwebtoken) + refresh token (7d, httpOnly cookie)
+- POST /auth/refresh — rotate refresh token
+- POST /auth/forgot-password — time-limited reset token flow (use free SMTP 
+  like Gmail SMTP or a free tier of Resend/Brevo for email sending, no paid 
+  transactional email service)
+
+TASK 3 — RBAC: @Roles() decorator + RolesGuard reading role from JWT payload only.
+
+TASK 4 — Org Setup module:
+- Department CRUD with parentId hierarchy + circular-reference prevention
+- AssetCategory CRUD with JSONB customFields
+- Employee Directory: list/search/filter by dept/role/status
+- POST /employees/:id/promote — Admin-only, sets role to DepartmentHead or 
+  AssetManager (only path in the system where roles change post-signup)
+
+TASK 5 — Frontend shell:
+- Login/signup/forgot-password pages (shadcn/ui forms)
+- Protected route wrapper checking JWT + role
+- App shell: role-conditional collapsible sidebar, topbar with user menu + 
+  notification bell (placeholder)
+- Org Setup page, 3 tabs (Department/Category/Employee)
+
+TASK 6 — Export @assetflow/shared workspace package with all Prisma types, 
+enums (AssetStatus, Role, BookingStatus, MaintenanceStatus, etc.), and DTO 
+interfaces for other phases to import.
+
+Design: distinct accent color (not default blue), 4/8/12/16/24px spacing 
+scale, Inter font, skeleton loaders not spinners.
+
+DELIVERABLE: Working auth, functional Org Setup, migrated schema, shared 
+types package ready for import.
+```
+
+---
+
+# PHASE 2 — Asset Lifecycle (Parallel)
+
+**Scope:** `/modules/assets`, `/pages/assets` only. Import from `@assetflow/shared`.
+
+### Prompt
+
+```
+Build the Asset Lifecycle module for AssetFlow. Import all types from 
+@assetflow/shared — do not redefine. Only touch /modules/assets and 
+/pages/assets. Use MinIO (free, self-hosted S3-compatible storage) for 
+photo/document uploads, not paid AWS S3.
+
+BACKEND:
+1. Asset Registration: POST /assets — auto-generate AF-XXXX tag (race-safe 
+   via DB sequence or advisory lock), QR code (uuid), upload photos/docs to 
+   MinIO, validate against category's customFields schema
+2. Search/Filter: GET /assets?search=&category=&status=&department=&location= 
+   — pg_trgm fuzzy match on assetTag/serialNumber/name, cursor-paginated
+3. State machine (explicit map, reject invalid transitions with 409):
+   Available → Allocated | Reserved | UnderMaintenance | Retired
+   Allocated → Available | UnderMaintenance
+   Reserved → Available | Allocated
+   UnderMaintenance → Available | Lost | Retired
+   Lost → Retired
+   Retired → Disposed
+4. Allocation with conflict handling: SELECT FOR UPDATE row lock + transaction; 
+   on existing active allocation, return 409 { conflict: true, currentHolder, 
+   suggestedAction: "transfer_request" }
+5. Transfer workflow: Requested → Approved/Rejected, atomic allocation swap
+6. Return flow: condition check-in notes, status → Available; cron job 
+   (every 15min, use @nestjs/schedule, free) flags overdue allocations
+7. GET /assets/:id/history — merged allocation + maintenance history
+
+FRONTEND:
+1. Asset Directory: server-paginated table (TanStack Table), filter bar, 
+   debounced fuzzy search, colored status badges, skeleton loading, empty states
+2. Registration form: category-conditional dynamic fields, drag-drop photo upload
+3. Asset Detail page: QR/tag header, tabbed history, role-conditional actions
+4. Allocation UI: conflict modal ("Currently held by X" + Request Transfer 
+   CTA), return modal with condition notes
+
+DELIVERABLE: Registration, fuzzy search at scale, race-safe allocation 
+conflict handling, transfer workflow, return flow.
+```
+
+---
+
+# PHASE 3 — Booking + Maintenance (Parallel)
+
+**Scope:** `/modules/bookings`, `/modules/maintenance`, `/pages/bookings`, `/pages/maintenance`.
+
+### Prompt
+
+```
+Build Booking + Maintenance modules for AssetFlow. Import types from 
+@assetflow/shared. Only touch /modules/bookings, /modules/maintenance, 
+/pages/bookings, /pages/maintenance.
+
+BACKEND:
+1. Booking creation relies on the Postgres EXCLUDE USING gist constraint 
+   (already added in Phase 1 migration) for overlap safety — catch the 
+   constraint violation and return 409 with the conflicting booking's time range
+2. Scheduled job (@nestjs/schedule, free): Upcoming → Ongoing → Completed 
+   based on current time
+3. GET /bookings/resource/:assetId/calendar?start=&end=
+4. Reminder job: 30min-before-start check, creates Notification record
+5. Maintenance: POST /maintenance-requests (asset, issue, priority, photo 
+   via MinIO upload)
+6. State machine: Pending → Approved/Rejected (AssetManager only) → 
+   TechnicianAssigned → InProgress → Resolved
+   - On Approved: transaction-locked update, asset.status = UnderMaintenance
+   - On Resolved: transaction-locked update, asset.status = Available
+   (reuse the same SELECT FOR UPDATE pattern as Phase 2's allocation service)
+7. GET /assets/:id/maintenance-history for Phase 2's history view
+
+FRONTEND:
+1. Calendar view (react-big-calendar, free/MIT) — color-coded booking blocks, 
+   click-drag creation, inline conflict display on 409
+2. My Bookings list with cancel/reschedule
+3. Maintenance raise-request form: searchable asset picker (reuse Phase 2's 
+   search endpoint), visual priority pills, photo upload
+4. Kanban board (dnd-kit, free) for Asset Managers across the 5 statuses; 
+   list view fallback
+
+DELIVERABLE: Database-enforced overlap-safe booking, calendar UI, 
+maintenance approval workflow with correct asset-status side effects.
+```
+
+---
+
+# PHASE 4 — Audit + Analytics + Notifications (Parallel)
+
+**Scope:** `/modules/audits`, `/modules/analytics`, `/modules/notifications`, Dashboard.
+
+### Prompt
+
+```
+Build Audit, Analytics, Notifications modules and the main Dashboard for 
+AssetFlow. Import types from @assetflow/shared. Only touch /modules/audits, 
+/modules/analytics, /modules/notifications, and the Dashboard page.
+
+SETUP FIRST: prisma/seed.ts generating 50 departments, 200 employees, 2000 
+assets, 500 allocations, 300 bookings, 100 maintenance requests — for 
+realistic-volume testing without waiting on Phase 2/3.
+
+BACKEND:
+1. Audit: POST /audit-cycles, POST /audit-cycles/:id/assign-auditors, 
+   PATCH /audit-records/:id (Verified/Missing/Damaged)
+2. GET /audit-cycles/:id/discrepancy-report — auto-generated, grouped
+3. POST /audit-cycles/:id/close — transaction: lock cycle, update all 
+   Missing records' linked Asset.status = Lost
+4. Analytics (Postgres GROUP BY/window functions, not in-memory JS 
+   aggregation): utilization, maintenance frequency, upcoming maintenance/
+   retirement, department allocation summary, booking heatmap
+5. Export: streaming CSV/PDF response (use free libraries: json2csv, pdfkit 
+   — no paid reporting service)
+6. Central NotificationService.create() called by other modules
+7. Socket.io gateway (free, self-hosted) emitting to per-user rooms
+8. GET /activity-logs?actor=&entityType=&dateRange=
+9. GET /dashboard/kpis — parallel Promise.all() queries, 30s in-memory cache 
+   (no paid Redis needed at this scale — use a simple in-memory LRU cache 
+   library, free)
+
+FRONTEND:
+1. Dashboard: KPI cards with trend indicators + count-up animation, distinct 
+   overdue-returns section, quick-action deep links, real-time notification 
+   bell via Socket.io
+2. Audit page: cycle creation, fast tap-to-mark auditor checklist (large 
+   touch targets), discrepancy report, close-cycle confirmation
+3. Analytics page: Recharts (free) visualizations — utilization line/bar, 
+   maintenance frequency bar, department allocation pie/treemap, calendar-
+   heatmap for bookings, export buttons
+4. Activity Log page: filterable audit-trail table
+
+DELIVERABLE: Full dashboard, audit cycle workflow end-to-end, real 
+aggregate-query analytics, working real-time notifications, activity log.
+```
+
+---
+
+## Integration Rules (apply across all 4 phases)
+
+1. Everyone imports types from `@assetflow/shared` — never redefine `AssetStatus`, `Role`, `BookingStatus`, DTOs locally.
+2. Folder ownership is strict — no phase edits another phase's module folder.
+3. Phase 1 must be merged before Phase 2/3/4 start.
+4. Both concurrency-safety mechanisms (allocation row-lock in Phase 2, booking `EXCLUDE` constraint in Phase 3) are required, not optional — they're invisible in a normal demo but are exactly what a judge testing "handle conflicts" will probe.
+5. Entire stack, storage, hosting, and libraries listed above are free-tier or open-source — no paid API keys or subscriptions needed to build or demo this at 5000-user scale.
+
+
+
+
+
+
+AssetFlow
+Enterprise Asset & Resource Management System 
+Overall Vision
+The vision for AssetFlow is to simplify and digitize how organizations track, allocate, and maintain their 
+physical assets and shared resources through a centralized ERP platform. This is not tied to any single 
+industry; any organization with equipment, furniture, vehicles, or shared spaces (offices, schools, 
+hospitals, factories, agencies) can use it. 
+The platform aims to reduce manual tracking inefficiencies (spreadsheets, paper logs) by enabling 
+structured asset lifecycles, centralized resource booking, and real-time visibility into who holds what, 
+where it is, and its condition. 
+AssetFlow focuses on delivering core ERP functionality with clean architecture, role-based workflows, and 
+scalable module design without touching purchasing, invoicing, or accounting concerns. 
+Mission
+The mission for the hackathon team is to build a user-centric, responsive application that simplifies asset 
+and resource management for any organization. The platform should provide staff with intuitive tools to: 
+• Set up departments, asset categories, and the employee directory 
+• Register and track assets through their full lifecycle 
+• Allocate assets to employees/departments with conflict handling 
+• Book shared resources (rooms, vehicles, equipment) without overlaps 
+• Run a structured maintenance approval workflow 
+• Run structured audit cycles to catch discrepancies 
+• Get notified of overdue returns, bookings, and maintenance events 
+Problem Statement
+Design and develop an Enterprise Asset & Resource Management System where organizations can: 
+• Maintain departments, asset categories, and an employee directory 
+• Track assets through a flexible lifecycle (including states: Available, Allocated, Reserved, Under 
+Maintenance, Lost, Retired, Disposed) where assets can transition between states (e.g., Available ↔ 
+Under Maintenance, Allocated → Available). 
+• Allocate assets to employees/departments, with the system preventing double-allocation of a single 
+asset 
+• Book shared/limited resources by time slot, with overlap validation 
+• Route maintenance requests through an approval workflow before repair work starts 
+• Run scheduled audit cycles with assigned auditors and auto-generated discrepancy reports 
+• Surface overdue returns, bookings, and maintenance activity through notifications and a KPI 
+dashboard 
+The application must demonstrate proper ERP architecture, reusable modules, secure role-based 
+workflows (with realistic account creation,  not self-assigned admin roles), and intuitive UI/UX while 
+handling relationships between departments, employees, assets, bookings, maintenance requests, and 
+audits. 
+Features
+1. Login / Signup Screen 
+Purpose: Authenticate users with realistic, non-self-elevating account creation. 
+Key Functionality/Components: 
+◦ Signup creates an Employee account only  no role selection at signup 
+◦ Admin creates/promotes Department Heads and Asset Managers from the Employee Directory 
+(see Screen 3) 
+◦ Email & password login, forgot password, session validation 
+2. Dashboard / Home Screen 
+Purpose: Give every role a real-time operational snapshot. 
+Key Functionality/Components: 
+◦ KPI cards: Assets Available, Assets Allocated, Maintenance Today, Active Bookings, Pending 
+Transfers, Upcoming Returns 
+◦ Overdue returns (past Expected Return Date) highlighted separately from upcoming ones 
+◦ Quick actions: Register Asset, Book Resource, Raise Maintenance Request 
+3. Organization Setup Screen (Admin only 3 tabs) 
+Purpose: Maintain the master data everything else depends on. 
+Tab A - Department Management 
+◦ Create/edit/deactivate department 
+◦ Assign Department Head, optional Parent Department (for hierarchy), Status (Active/Inactive) 
+Tab B - Asset Category Management 
+◦ Create/edit categories (Electronics, Furniture, Vehicles, etc.) 
+◦ Optional category-specific fields (e.g. warranty period for Electronics) 
+Tab C - Employee Directory 
+◦ Name, Email, Department, Role, Status (Active/Inactive) 
+◦ Admin promotes an Employee to Department Head or Asset Manager here this is the only place 
+roles are assigned 
+4. Asset Registration & Directory Screen 
+Purpose: Register assets and search/track them centrally. 
+Key Functionality/Components: 
+◦ Register: Name, Category (from Screen 3), auto-generated Asset Tag (e.g. AF-0001), Serial 
+Number, Acquisition Date, Acquisition Cost (kept for ranking/reports only, not linked to 
+accounting), Condition, Location, photo/documents, "shared/bookable" flag 
+◦ Search/filter by Asset Tag, Serial Number, QR code, category, status, department, or location 
+◦ Lifecycle status shown per asset: Available, Allocated, Reserved, Under Maintenance, Lost, 
+Retired, Disposed 
+◦ Per-asset history: allocation history + maintenance history 
+5. Asset Allocation & Transfer Screen 
+Purpose: Manage who holds what, with explicit conflict rules. 
+Key Functionality/Components: 
+◦ Allocate asset to employee/department with optional Expected Return Date 
+◦ Conflict rule: You can't allocate an asset that's already taken. Example: Priya has Laptop AF-0114. 
+If Raj tries to allocate it too, the system blocks it, shows him 'currently held by Priya,' and offers a 
+Transfer Request button instead. 
+◦ Transfer workflow: Requested → Approved (by Asset Manager/Department Head) → Re-allocated 
+(history updated automatically) 
+◦ Return flow: mark returned, capture condition check-in notes, asset status reverts to Available 
+◦ Overdue allocations (past Expected Return Date) are auto-flagged and feed the Dashboard + 
+Notifications 
+6. Resource Booking Screen 
+Purpose: Time-slot booking of shared resources with no overlaps. 
+Key Functionality/Components: 
+◦ Calendar view of a resource's existing bookings 
+◦ Overlap validation: Two people can't book the same room at overlapping times. Example: Room B2 
+is booked 9:00–10:00. A request for 9:30–10:30 gets rejected since it overlaps; a request for 
+10:00–11:00 is fine since it starts right after. 
+◦ Booking status: Upcoming, Ongoing, Completed, Cancelled 
+◦ Cancel/reschedule; reminder notification before the slot starts 
+7. Maintenance Management Screen 
+Purpose: Route repairs through approval before work starts. 
+Key Functionality/Components: 
+◦ Raise request: select asset, describe issue, set priority, attach photo 
+◦ Workflow: Pending → Approved / Rejected (by Asset Manager) → Technician Assigned → In 
+Progress → Resolved 
+◦ Asset status auto-updates to Under Maintenance on approval and back to Available on resolution 
+◦ Maintenance history retained per asset 
+8. Asset Audit Screen 
+Purpose: Run structured verification cycles instead of a single form. 
+Key Functionality/Components: 
+◦ Create an Audit Cycle (scope: department/location, date range) 
+◦ Assign one or more auditors to the cycle 
+◦ Auditor marks each asset: Verified / Missing / Damaged 
+◦ System auto-generates a discrepancy report for flagged items 
+◦ Close Audit Cycle — locks the cycle and updates affected asset statuses (e.g. Lost for 
+confirmed-missing items) 
+◦ Audit history retained per cycle 
+9. Reports & Analytics Screen 
+Purpose: Give managers actionable operational insight. 
+Key Functionality/Components: 
+◦ Asset utilization trends; most-used vs. idle assets 
+◦ Maintenance frequency by asset/category 
+◦ Assets due for maintenance or nearing retirement 
+◦ Department-wise allocation summary 
+◦ Resource booking heatmap (peak usage windows) 
+◦ Exportable reports 
+10. Activity Logs & Notifications Screen 
+Purpose: Keep every role informed without digging for updates. 
+Key Functionality/Components: 
+◦ Notification examples: Asset Assigned, Maintenance Approved/Rejected, Booking 
+Confirmed/Cancelled/Reminder, Transfer Approved, Overdue Return Alert, Audit Discrepancy 
+Flagged 
+◦ Full audit log of admin/manager/employee actions (who did what, when) 
+User Roles
+Admin 
+◦ Manages departments, asset categories, audit cycles, and employee/role assignment 
+(Organization Setup). 
+◦ Views organization-wide analytics 
+Asset Manager 
+◦ Registers and allocates assets 
+◦ Approves transfers, maintenance requests, and audit discrepancy resolution 
+◦ Approves asset returns and condition check-in notes. 
+Department Head 
+◦ Views assets allocated to their department 
+◦ Approves allocation/transfer requests within their department 
+◦ Books shared resources on behalf of the department 
+Employee 
+◦ Views assets allocated to them 
+◦ Books shared resources 
+◦ Raises maintenance requests 
+◦ Initiates return/transfer requests 
+Basic Workflow
+• Admin sets up departments, asset categories, and promotes select employees to Department Head / 
+Asset Manager. 
+• Asset Manager registers a new asset, which enters the system as Available. 
+• Asset is allocated to an employee/department (blocked if already allocated a transfer request is 
+required instead) or marked as a shared bookable resource. 
+• Employees book shared resources by time slot; overlapping requests are rejected automatically. 
+• If an asset needs repair, the holder raises a maintenance request, which must be approved before 
+work begins and before the asset flips to Under Maintenance. 
+• Assets are transferred or returned as needs change; overdue returns are flagged automatically. 
+• Periodic audit cycles assign auditors, verify assets, and auto-generate discrepancy reports before 
+closing. 
+• All activity is tracked through notifications, logs, and reports. 
+Mockup (POC) : https://app.excalidraw.com/l/65VNwvy7c4X/5ceOBMjbDby 

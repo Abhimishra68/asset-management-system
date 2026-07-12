@@ -1,0 +1,240 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  Employee
+  DepartmentHead
+  AssetManager
+  Admin
+}
+
+enum Status {
+  Active
+  Inactive
+}
+
+enum AssetStatus {
+  Available
+  Allocated
+  Reserved
+  UnderMaintenance
+  Lost
+  Retired
+  Disposed
+}
+
+enum AllocationStatus {
+  Active
+  Returned
+  Overdue
+}
+
+enum TransferStatus {
+  Requested
+  Approved
+  Rejected
+  Completed
+}
+
+enum BookingStatus {
+  Upcoming
+  Ongoing
+  Completed
+  Cancelled
+}
+
+enum MaintenanceStatus {
+  Pending
+  Approved
+  Rejected
+  TechnicianAssigned
+  InProgress
+  Resolved
+}
+
+enum AuditCycleStatus {
+  Open
+  Closed
+}
+
+enum AuditResult {
+  Verified
+  Missing
+  Damaged
+}
+
+model Department {
+  id            String       @id @default(uuid())
+  name          String
+  parentId      String?
+  parent        Department?  @relation("DeptHierarchy", fields: [parentId], references: [id])
+  children      Department[] @relation("DeptHierarchy")
+  headId        String?
+  head          Employee?    @relation("DeptHead", fields: [headId], references: [id])
+  status        Status       @default(Active)
+  employees     Employee[]   @relation("EmployeeDept")
+  createdAt     DateTime     @default(now())
+}
+
+model AssetCategory {
+  id            String   @id @default(uuid())
+  name          String
+  customFields  Json?
+  assets        Asset[]
+  createdAt     DateTime @default(now())
+}
+
+model Employee {
+  id            String       @id @default(uuid())
+  name          String
+  email         String       @unique
+  passwordHash  String
+  departmentId  String?
+  department    Department?  @relation("EmployeeDept", fields: [departmentId], references: [id])
+  role          Role         @default(Employee)
+  status        Status       @default(Active)
+  headOf        Department[] @relation("DeptHead")
+  createdAt     DateTime     @default(now())
+
+  @@index([email])
+  @@index([departmentId, role])
+}
+
+model Asset {
+  id               String        @id @default(uuid())
+  assetTag         String        @unique
+  name             String
+  categoryId       String
+  category         AssetCategory @relation(fields: [categoryId], references: [id])
+  serialNumber     String?
+  acquisitionDate  DateTime?
+  acquisitionCost  Decimal?
+  condition        String?
+  location         String?
+  photoUrls        String[]
+  documentUrls     String[]
+  isBookable       Boolean       @default(false)
+  qrCode           String        @unique @default(uuid())
+  status           AssetStatus   @default(Available)
+  allocations      Allocation[]
+  bookings         Booking[]
+  maintenance      MaintenanceRequest[]
+  auditRecords     AuditRecord[]
+  createdAt        DateTime      @default(now())
+
+  @@index([status, categoryId])
+  @@index([assetTag, serialNumber, name])
+}
+
+model Allocation {
+  id                   String            @id @default(uuid())
+  assetId              String
+  asset                Asset             @relation(fields: [assetId], references: [id])
+  holderType           String
+  holderId             String
+  allocatedAt          DateTime          @default(now())
+  expectedReturnDate   DateTime?
+  returnedAt           DateTime?
+  conditionCheckinNotes String?
+  status               AllocationStatus  @default(Active)
+
+  @@index([expectedReturnDate])
+  @@index([assetId, status])
+}
+
+model TransferRequest {
+  id           String         @id @default(uuid())
+  assetId      String
+  fromHolderId String
+  toHolderId   String
+  requestedBy  String
+  approvedBy   String?
+  status       TransferStatus @default(Requested)
+  createdAt    DateTime       @default(now())
+}
+
+model Booking {
+  id              String        @id @default(uuid())
+  resourceAssetId String
+  asset           Asset         @relation(fields: [resourceAssetId], references: [id])
+  bookedById      String
+  startTime       DateTime
+  endTime         DateTime
+  status          BookingStatus @default(Upcoming)
+  createdAt       DateTime      @default(now())
+
+  @@index([resourceAssetId, startTime, endTime])
+}
+
+model MaintenanceRequest {
+  id                     String             @id @default(uuid())
+  assetId                String
+  asset                  Asset              @relation(fields: [assetId], references: [id])
+  raisedById             String
+  issueDescription       String
+  priority               String
+  photoUrl               String?
+  approvedById           String?
+  technicianAssignedId   String?
+  status                 MaintenanceStatus  @default(Pending)
+  createdAt              DateTime           @default(now())
+}
+
+model AuditCycle {
+  id                  String            @id @default(uuid())
+  scopeDepartmentId   String?
+  scopeLocation       String?
+  dateRangeStart      DateTime
+  dateRangeEnd        DateTime
+  status              AuditCycleStatus  @default(Open)
+  assignments         AuditAssignment[]
+  records             AuditRecord[]
+  createdAt           DateTime          @default(now())
+}
+
+model AuditAssignment {
+  id           String     @id @default(uuid())
+  auditCycleId String
+  auditCycle   AuditCycle @relation(fields: [auditCycleId], references: [id])
+  auditorId    String
+}
+
+model AuditRecord {
+  id           String       @id @default(uuid())
+  auditCycleId String
+  auditCycle   AuditCycle   @relation(fields: [auditCycleId], references: [id])
+  assetId      String
+  asset        Asset        @relation(fields: [assetId], references: [id])
+  result       AuditResult?
+
+  @@index([auditCycleId, result])
+}
+
+model Notification {
+  id          String   @id @default(uuid())
+  recipientId String
+  type        String
+  message     String
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([recipientId, isRead])
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  timestamp  DateTime @default(now())
+
+  @@index([actorId, entityType, timestamp])
+}

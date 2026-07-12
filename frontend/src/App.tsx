@@ -1,0 +1,57 @@
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { DashboardShell } from './components/layout/DashboardShell';
+import { DashboardOverview } from './pages/DashboardOverview';
+import { OrgSetup } from './pages/org/OrgSetup';
+import { Login } from './pages/auth/Login';
+import { Signup } from './pages/auth/Signup';
+import { ProtectedRoute } from './components/guards/ProtectedRoute';
+import { Role } from '@assetflow/shared';
+
+// Stub components for remaining routing endpoints
+const StubPage = ({ title }: { title: string }) => (
+  <div className="p-6 border border-slate-800 bg-slate-900/20 rounded-2xl">
+    <h2 className="text-xl font-bold mb-2">{title}</h2>
+    <p className="text-slate-400">This module is scheduled for implementation in a later phase. Core Phase 1 (Foundation) database scaffolding is active.</p>
+  </div>
+);
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        
+        {/* Main Dashboard Pages */}
+        <Route 
+          path="/" 
+          element={
+            <ProtectedRoute>
+              <DashboardShell />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<DashboardOverview />} />
+          <Route 
+            path="org" 
+            element={
+              <ProtectedRoute allowedRoles={[Role.Admin]}>
+                <OrgSetup />
+              </ProtectedRoute>
+            } 
+          />
+          <Route path="assets" element={<StubPage title="Asset Lifecycle (Phase 2)" />} />
+          <Route path="bookings" element={<StubPage title="Booking Calendar (Phase 3)" />} />
+          <Route path="maintenance" element={<StubPage title="Maintenance Module (Phase 3)" />} />
+          <Route path="audits" element={<StubPage title="Asset Audit Cycle (Phase 4)" />} />
+          <Route path="analytics" element={<StubPage title="Operational Analytics (Phase 4)" />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
