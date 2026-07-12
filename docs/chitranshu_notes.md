@@ -33,3 +33,5 @@ Testing covers validation of schema models, endpoint access control, and transac
 - Documentation: Detail discrepancy reports generation logic.
 
 - Documentation: Describe close audit cycle asset status locks.
+
+- Documentation: Detail user privilege matrix validation cases.
