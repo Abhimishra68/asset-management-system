@@ -105,3 +105,11 @@ export interface CreateTransferRequestDto {
 export interface HandleTransferRequestDto {
   status: 'Approved' | 'Rejected';
 }
+
+/**
+ * Utility helper to validate if an email format is valid.
+ */
+export function isValidEmail(email: string): boolean {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+}
