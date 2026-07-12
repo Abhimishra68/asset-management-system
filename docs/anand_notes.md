@@ -21,3 +21,5 @@ The backend REST APIs are structured logically by feature namespaces.
 - When MinIO is unavailable, the fallback logic handles returns seamlessly with local url string mocks.
 
 - Documentation: Describe auth controllers endpoints schema.
+
+- Documentation: Describe org setup tabs navigation flow.
