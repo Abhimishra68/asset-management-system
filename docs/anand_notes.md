@@ -29,3 +29,5 @@ The backend REST APIs are structured logically by feature namespaces.
 - Documentation: Detail Socket.io event dispatch routines.
 
 - Documentation: Describe WebSocket user room registration logic.
+
+- Documentation: Detail MinIO mock S3 endpoint configuration.
