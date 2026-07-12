@@ -27,3 +27,5 @@ The backend REST APIs are structured logically by feature namespaces.
 - Documentation: Detail category dynamic layout generation.
 
 - Documentation: Detail Socket.io event dispatch routines.
+
+- Documentation: Describe WebSocket user room registration logic.
