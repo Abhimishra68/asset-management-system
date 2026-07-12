@@ -14,3 +14,7 @@ The AssetFlow platform is designed as an N-tier system separating presentation, 
 ### 3. Data Tier (Neon Serverless PostgreSQL)
 - Prisma client handles connection pooling and acts as the query builder.
 - Cold start connection resilience is enhanced via transaction timeouts.
+
+## Data Dictionary and Constraints
+- **AssetTag Format**: `AF-\d{4}` (e.g. AF-0001) generated incrementally using sequential count checks to guarantee unique identifiers.
+- **Role Scoping**: Enforced via `@Roles(Role.Admin, Role.AssetManager, Role.DepartmentHead)` at the router level.
