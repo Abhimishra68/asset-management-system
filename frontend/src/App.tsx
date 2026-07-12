@@ -8,6 +8,10 @@ import { Signup } from './pages/auth/Signup';
 import { ProtectedRoute } from './components/guards/ProtectedRoute';
 import { Role } from '@assetflow/shared';
 
+import { AssetDirectory } from './pages/assets/AssetDirectory';
+import { AssetRegister } from './pages/assets/AssetRegister';
+import { AssetDetail } from './pages/assets/AssetDetail';
+
 // Stub components for remaining routing endpoints
 const StubPage = ({ title }: { title: string }) => (
   <div className="p-6 border border-slate-800 bg-slate-900/20 rounded-2xl">
@@ -41,7 +45,16 @@ function App() {
               </ProtectedRoute>
             } 
           />
-          <Route path="assets" element={<StubPage title="Asset Lifecycle (Phase 2)" />} />
+          <Route path="assets" element={<AssetDirectory />} />
+          <Route 
+            path="assets/new" 
+            element={
+              <ProtectedRoute allowedRoles={[Role.Admin, Role.AssetManager]}>
+                <AssetRegister />
+              </ProtectedRoute>
+            } 
+          />
+          <Route path="assets/:id" element={<AssetDetail />} />
           <Route path="bookings" element={<StubPage title="Booking Calendar (Phase 3)" />} />
           <Route path="maintenance" element={<StubPage title="Maintenance Module (Phase 3)" />} />
           <Route path="audits" element={<StubPage title="Asset Audit Cycle (Phase 4)" />} />
