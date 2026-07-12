@@ -27,3 +27,5 @@ Testing covers validation of schema models, endpoint access control, and transac
 - Documentation: Describe asset audit sweep scoping filters.
 
 - Documentation: Detail auditor staff assignment sync logic.
+
+- Documentation: Describe Verified / Missing checklist controls.
