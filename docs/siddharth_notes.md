@@ -24,3 +24,5 @@ The AssetFlow platform is designed as an N-tier system separating presentation, 
 - Double-allocation is explicitly prevented by checking that status is 'Available' prior to execution.
 
 - Documentation: Detail role privileges for Admin level users.
+
+- Documentation: Describe Asset status workflow transitions.
