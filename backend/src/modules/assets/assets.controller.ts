@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Query, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Query, UseGuards, Req, UseInterceptors, UploadedFiles } from '@nestjs/common';
 import { AssetsService } from './assets.service';
 import { CreateAssetDto } from './dto/create-asset.dto';
 import { AllocateAssetDto } from './dto/allocate-asset.dto';
@@ -6,16 +6,54 @@ import { ReturnAssetDto } from './dto/return-asset.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard, Roles } from '../../common/guards/roles.guard';
 import { AssetStatus, Role } from '@assetflow/shared';
+import { FileFieldsInterceptor } from '@nestjs/platform-express';
+import { MinioService } from '../minio/minio.service';
 
 @Controller('assets')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class AssetsController {
-  constructor(private assetsService: AssetsService) {}
+  constructor(
+    private assetsService: AssetsService,
+    private minioService: MinioService,
+  ) {}
 
   @Post()
   @Roles(Role.Admin, Role.AssetManager)
-  async registerAsset(@Body() dto: CreateAssetDto) {
-    return this.assetsService.registerAsset(dto);
+  @UseInterceptors(FileFieldsInterceptor([
+    { name: 'photos', maxCount: 10 },
+    { name: 'documents', maxCount: 10 },
+  ]))
+  async registerAsset(
+    @Body() dto: CreateAssetDto,
+    @UploadedFiles() files: { photos?: Express.Multer.File[]; documents?: Express.Multer.File[] },
+  ) {
+    // Parse customFields if it was sent as a JSON string via multipart/form-data
+    if (typeof dto.customFields === 'string') {
+      try {
+        dto.customFields = JSON.parse(dto.customFields);
+      } catch (e) {
+        // Fallback or leave as is
+      }
+    }
+
+    const photoUrls: string[] = [];
+    const documentUrls: string[] = [];
+
+    if (files?.photos) {
+      for (const file of files.photos) {
+        const url = await this.minioService.uploadFile(file);
+        photoUrls.push(url);
+      }
+    }
+
+    if (files?.documents) {
+      for (const file of files.documents) {
+        const url = await this.minioService.uploadFile(file);
+        documentUrls.push(url);
+      }
+    }
+
+    return this.assetsService.registerAsset(dto, photoUrls, documentUrls);
   }
 
   @Get()
