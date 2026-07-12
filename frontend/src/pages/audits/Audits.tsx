@@ -38,6 +38,7 @@ export const Audits: React.FC = () => {
 
   // Assign Auditors State
   const [assignedAuditorIds, setAssignedAuditorIds] = useState<string[]>([]);
+  const [auditorSearch, setAuditorSearch] = useState('');
   const [assignSuccess, setAssignSuccess] = useState(false);
 
   // Notifications
@@ -64,6 +65,9 @@ export const Audits: React.FC = () => {
     try {
       const data = await apiFetch(`/audit-cycles/${id}`);
       setCycleDetails(data);
+      if (data && data.assignments) {
+        setAssignedAuditorIds(data.assignments.map((a: any) => a.auditorId));
+      }
       // Fetch discrepancy report
       const rep = await apiFetch(`/audit-cycles/${id}/discrepancy-report`);
       setDiscrepancies(rep || []);
@@ -128,17 +132,22 @@ export const Audits: React.FC = () => {
     if (!selectedCycleId) return;
 
     try {
-      await apiFetch(`/audit-cycles/${selectedCycleId}/assign-auditors`, {
+      const updatedDetails = await apiFetch(`/audit-cycles/${selectedCycleId}/assign-auditors`, {
         method: 'POST',
         body: JSON.stringify({ auditorIds: assignedAuditorIds }),
       });
       setAssignSuccess(true);
-      setAssignedAuditorIds([]);
-      fetchCycleDetails(selectedCycleId);
-      setTimeout(() => setAssignSuccess(false), 3000);
+      setCycleDetails(updatedDetails);
+      setTimeout(() => setAssignSuccess(false), 3500);
     } catch (e: any) {
       showMsg(e.message || 'Assignment failed', true);
     }
+  };
+
+  const toggleAuditor = (id: string) => {
+    setAssignedAuditorIds(prev => 
+      prev.includes(id) ? prev.filter(a => a !== id) : [...prev, id]
+    );
   };
 
   const handleMarkRecord = async (recordId: string, result: AuditResult) => {
@@ -314,29 +323,95 @@ export const Audits: React.FC = () => {
               {/* Assignments (Admins only) */}
               {isAdmin && cycleDetails.status === AuditCycleStatus.Open && (
                 <div className="p-6 bg-slate-900/60 border border-slate-800 rounded-2xl space-y-4">
-                  <span className="block text-sm font-bold text-slate-200 uppercase tracking-wide flex items-center gap-2">
-                    <Users size={16} className="text-emerald-400" /> Assign Auditor Staff
-                  </span>
-                  <form onSubmit={handleAssignAuditors} className="flex gap-4">
-                    <select
-                      multiple
-                      value={assignedAuditorIds}
-                      onChange={(e) => setAssignedAuditorIds(Array.from(e.target.selectedOptions, o => o.value))}
-                      className="flex-1 px-4 py-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-200 text-xs focus:outline-none min-h-[60px]"
+                  <div className="flex items-center justify-between">
+                    <span className="block text-sm font-bold text-slate-200 uppercase tracking-wide flex items-center gap-2">
+                      <Users size={16} className="text-emerald-400" /> Assign Auditor Staff
+                    </span>
+                    <span className="text-[10px] text-slate-500 font-bold uppercase">
+                      {assignedAuditorIds.length} Selected
+                    </span>
+                  </div>
+
+                  {/* List of currently assigned auditor names */}
+                  <div className="flex flex-wrap gap-2 pb-2">
+                    {cycleDetails.assignments && cycleDetails.assignments.length > 0 ? (
+                      cycleDetails.assignments.map((a: any) => (
+                        <span key={a.id} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                          {a.auditor?.name || 'Loading...'}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-[10px] text-amber-500 bg-amber-500/5 px-2.5 py-1 rounded-lg border border-amber-500/10 block w-full text-center">
+                        ⚠️ No auditors assigned yet. Active verification will be disabled.
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Search and Checkbox Selector */}
+                  <div className="space-y-3">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-500" />
+                      <input
+                        type="text"
+                        placeholder="Search employee directory to assign..."
+                        className="w-full bg-slate-950/60 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500"
+                        value={auditorSearch}
+                        onChange={(e) => setAuditorSearch(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-950/40">
+                      <div className="max-h-[150px] overflow-y-auto divide-y divide-slate-900/60 p-2 space-y-1">
+                        {employees
+                          .filter(emp => 
+                            emp.name.toLowerCase().includes(auditorSearch.toLowerCase()) ||
+                            emp.email.toLowerCase().includes(auditorSearch.toLowerCase())
+                          )
+                          .map((emp) => {
+                            const isChecked = assignedAuditorIds.includes(emp.id);
+                            return (
+                              <div 
+                                key={emp.id}
+                                onClick={() => toggleAuditor(emp.id)}
+                                className="flex items-center justify-between p-2 rounded-lg hover:bg-slate-900/50 cursor-pointer transition-colors"
+                              >
+                                <div className="flex items-center gap-2">
+                                  <div className={`w-4 h-4 rounded border flex items-center justify-center transition-all ${
+                                    isChecked 
+                                      ? 'bg-emerald-500 border-emerald-500 text-slate-950' 
+                                      : 'border-slate-700 bg-slate-950'
+                                  }`}>
+                                    {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
+                                  </div>
+                                  <div>
+                                    <span className="block text-xs font-bold text-slate-200">{emp.name}</span>
+                                    <span className="block text-[9px] text-slate-500">{emp.email} • {emp.role}</span>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                      </div>
+                    </div>
+                  </div>
+
+                  <form onSubmit={handleAssignAuditors} className="flex justify-end gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setAssignedAuditorIds([])}
+                      className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-all"
                     >
-                      {employees.map(emp => (
-                        <option key={emp.id} value={emp.id}>{emp.name} ({emp.role})</option>
-                      ))}
-                    </select>
+                      Clear Selection
+                    </button>
                     <button
                       type="submit"
-                      className="px-6 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl text-xs font-bold transition-all self-end"
+                      className="px-5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl text-xs font-bold transition-all"
                     >
-                      Assign
+                      Sync & Save Auditors
                     </button>
                   </form>
                   {assignSuccess && (
-                    <span className="block text-[10px] text-emerald-400 font-medium">Auditors assigned successfully!</span>
+                    <span className="block text-[10px] text-emerald-400 font-medium text-center">Auditors synced successfully!</span>
                   )}
                 </div>
               )}

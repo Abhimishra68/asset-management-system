@@ -93,7 +93,7 @@ export class AuditsService {
   }
 
   /**
-   * Assign auditors to an open cycle
+   * Assign auditors to an open cycle (atomic sync pattern)
    */
   async assignAuditors(id: string, dto: AssignAuditorsDto) {
     const cycle = await this.prisma.auditCycle.findUnique({
@@ -108,18 +108,22 @@ export class AuditsService {
       throw new BadRequestException('Cannot assign auditors to a closed cycle.');
     }
 
-    // Insert assignments
-    await this.prisma.auditAssignment.createMany({
-      data: dto.auditorIds.map(auditorId => ({
-        auditCycleId: id,
-        auditorId,
-      })),
-    });
+    // Sync assignments in a transaction
+    await this.prisma.$transaction(async (tx) => {
+      // Clear previous assignments for this cycle
+      await tx.auditAssignment.deleteMany({
+        where: { auditCycleId: id },
+      });
+      // Insert new ones
+      await tx.auditAssignment.createMany({
+        data: dto.auditorIds.map(auditorId => ({
+          auditCycleId: id,
+          auditorId,
+        })),
+      });
+    }, { timeout: 15000 });
 
-    return this.prisma.auditCycle.findUnique({
-      where: { id },
-      include: { assignments: true },
-    });
+    return this.getCycleDetails(id);
   }
 
   /**
@@ -154,7 +158,7 @@ export class AuditsService {
   }
 
   /**
-   * Get cycle details with full records
+   * Get cycle details with full records and resolved auditor details
    */
   async getCycleDetails(id: string) {
     const cycle = await this.prisma.auditCycle.findUnique({
@@ -166,7 +170,23 @@ export class AuditsService {
     });
 
     if (!cycle) throw new NotFoundException('Audit cycle not found');
-    return cycle;
+
+    // Resolve auditor employee details
+    const auditorIds = cycle.assignments.map(a => a.auditorId);
+    const auditors = await this.prisma.employee.findMany({
+      where: { id: { in: auditorIds } },
+      select: { id: true, name: true, email: true, role: true },
+    });
+
+    const auditorMap = new Map(auditors.map(a => [a.id, a]));
+
+    return {
+      ...cycle,
+      assignments: cycle.assignments.map(a => ({
+        ...a,
+        auditor: auditorMap.get(a.auditorId) || null,
+      })),
+    };
   }
 
   /**
