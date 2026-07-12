@@ -12,6 +12,9 @@ import { AssetDirectory } from './pages/assets/AssetDirectory';
 import { AssetRegister } from './pages/assets/AssetRegister';
 import { AssetDetail } from './pages/assets/AssetDetail';
 
+import { Bookings } from './pages/bookings/Bookings';
+import { Maintenance } from './pages/maintenance/Maintenance';
+
 // Stub components for remaining routing endpoints
 const StubPage = ({ title }: { title: string }) => (
   <div className="p-6 border border-slate-800 bg-slate-900/20 rounded-2xl">
@@ -55,8 +58,8 @@ function App() {
             } 
           />
           <Route path="assets/:id" element={<AssetDetail />} />
-          <Route path="bookings" element={<StubPage title="Booking Calendar (Phase 3)" />} />
-          <Route path="maintenance" element={<StubPage title="Maintenance Module (Phase 3)" />} />
+          <Route path="bookings" element={<Bookings />} />
+          <Route path="maintenance" element={<Maintenance />} />
           <Route path="audits" element={<StubPage title="Asset Audit Cycle (Phase 4)" />} />
           <Route path="analytics" element={<StubPage title="Operational Analytics (Phase 4)" />} />
         </Route>
