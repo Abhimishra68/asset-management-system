@@ -15,3 +15,7 @@ The backend REST APIs are structured logically by feature namespaces.
 - Real-time alerts utilize Socket.io gateway handlers.
 - Clients subscribe to room identifiers formatted as `user-<userId>` upon session initiation.
 - Events like `allocation_created`, `transfer_requested`, and `transfer_approved` are pushed to targets.
+
+## MinIO Storage & Fallback Integration
+- The file upload system connects to local MinIO endpoints via the S3 JS SDK client.
+- When MinIO is unavailable, the fallback logic handles returns seamlessly with local url string mocks.
