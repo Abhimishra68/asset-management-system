@@ -36,3 +36,5 @@ The AssetFlow platform is designed as an N-tier system separating presentation, 
 - Documentation: Describe expected return date math constraints.
 
 - Documentation: Detail database index optimization rules.
+
+- Documentation: Document Neon transaction pooling setups.
