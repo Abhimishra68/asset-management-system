@@ -31,3 +31,5 @@ Testing covers validation of schema models, endpoint access control, and transac
 - Documentation: Describe Verified / Missing checklist controls.
 
 - Documentation: Detail discrepancy reports generation logic.
+
+- Documentation: Describe close audit cycle asset status locks.
