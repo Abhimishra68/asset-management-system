@@ -33,3 +33,5 @@ The backend REST APIs are structured logically by feature namespaces.
 - Documentation: Detail MinIO mock S3 endpoint configuration.
 
 - Documentation: Document S3 upload fallback behavior.
+
+- Documentation: Detail environment variables configuration map.
