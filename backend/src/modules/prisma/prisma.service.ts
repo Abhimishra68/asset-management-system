@@ -4,7 +4,12 @@ import { PrismaClient } from '@prisma/client';
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   async onModuleInit() {
-    await this.$connect();
+    try {
+      await this.$connect();
+      console.log('Successfully connected to database');
+    } catch (err) {
+      console.warn('WARNING: Failed to connect to database at startup. Ensure Docker PostgreSQL is running. Details:', err.message);
+    }
   }
 
   async onModuleDestroy() {

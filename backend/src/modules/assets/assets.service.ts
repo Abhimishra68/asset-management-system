@@ -386,38 +386,42 @@ export class AssetsService {
    */
   @Cron('0 */15 * * * *')
   async checkOverdueAllocations() {
-    console.log('Running automated check for overdue allocations...');
-    const now = new Date();
+    try {
+      console.log('Running automated check for overdue allocations...');
+      const now = new Date();
 
-    const overdueAllocations = await this.prisma.allocation.findMany({
-      where: {
-        status: AllocationStatus.Active,
-        expectedReturnDate: { lt: now },
-      },
-    });
-
-    if (overdueAllocations.length === 0) {
-      return;
-    }
-
-    // Update their status to Overdue
-    const ids = overdueAllocations.map((a) => a.id);
-    await this.prisma.allocation.updateMany({
-      where: { id: { in: ids } },
-      data: { status: AllocationStatus.Overdue },
-    });
-
-    // Create notifications for holders
-    for (const alloc of overdueAllocations) {
-      await this.prisma.notification.create({
-        data: {
-          recipientId: alloc.holderId,
-          type: 'OVERDUE_RETURN_ALERT',
-          message: `Your allocation for asset ID ${alloc.assetId} is overdue. Expected return date was ${alloc.expectedReturnDate?.toDateString()}.`,
+      const overdueAllocations = await this.prisma.allocation.findMany({
+        where: {
+          status: AllocationStatus.Active,
+          expectedReturnDate: { lt: now },
         },
       });
-    }
 
-    console.log(`Updated ${overdueAllocations.length} allocations to OVERDUE.`);
+      if (overdueAllocations.length === 0) {
+        return;
+      }
+
+      // Update their status to Overdue
+      const ids = overdueAllocations.map((a) => a.id);
+      await this.prisma.allocation.updateMany({
+        where: { id: { in: ids } },
+        data: { status: AllocationStatus.Overdue },
+      });
+
+      // Create notifications for holders
+      for (const alloc of overdueAllocations) {
+        await this.prisma.notification.create({
+          data: {
+            recipientId: alloc.holderId,
+            type: 'OVERDUE_RETURN_ALERT',
+            message: `Your allocation for asset ID ${alloc.assetId} is overdue. Expected return date was ${alloc.expectedReturnDate?.toDateString()}.`,
+          },
+        });
+      }
+
+      console.log(`Updated ${overdueAllocations.length} allocations to OVERDUE.`);
+    } catch (err) {
+      console.warn('Unable to check overdue allocations (Database offline).');
+    }
   }
 }

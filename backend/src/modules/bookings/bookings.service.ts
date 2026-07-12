@@ -134,26 +134,31 @@ export class BookingsService {
    */
   @Cron(CronExpression.EVERY_MINUTE)
   async handleBookingStatusRotations() {
-    const now = new Date();
+    try {
+      const now = new Date();
 
-    // 1. Transition Upcoming -> Ongoing
-    await this.prisma.booking.updateMany({
-      where: {
-        status: BookingStatus.Upcoming,
-        startTime: { lte: now },
-        endTime: { gt: now },
-      },
-      data: { status: BookingStatus.Ongoing },
-    });
+      // 1. Transition Upcoming -> Ongoing
+      await this.prisma.booking.updateMany({
+        where: {
+          status: BookingStatus.Upcoming,
+          startTime: { lte: now },
+          endTime: { gt: now },
+        },
+        data: { status: BookingStatus.Ongoing },
+      });
 
-    // 2. Transition Ongoing -> Completed
-    await this.prisma.booking.updateMany({
-      where: {
-        status: BookingStatus.Ongoing,
-        endTime: { lte: now },
-      },
-      data: { status: BookingStatus.Completed },
-    });
+      // 2. Transition Ongoing -> Completed
+      await this.prisma.booking.updateMany({
+        where: {
+          status: BookingStatus.Ongoing,
+          endTime: { lte: now },
+        },
+        data: { status: BookingStatus.Completed },
+      });
+    } catch (err) {
+      // Gracefully log database offline warnings
+      console.warn('Unable to handle booking status rotations (Database offline).');
+    }
   }
 
   /**
@@ -161,37 +166,41 @@ export class BookingsService {
    */
   @Cron(CronExpression.EVERY_5_MINUTES)
   async dispatchBookingReminders() {
-    const now = new Date();
-    const reminderTime = new Date(now.getTime() + 30 * 60 * 1000);
+    try {
+      const now = new Date();
+      const reminderTime = new Date(now.getTime() + 30 * 60 * 1000);
 
-    // Find all upcoming bookings starting in next 30 mins that haven't been reminded yet
-    const bookings = await this.prisma.booking.findMany({
-      where: {
-        status: BookingStatus.Upcoming,
-        startTime: { lte: reminderTime, gt: now },
-      },
-      include: { asset: true },
-    });
-
-    for (const b of bookings) {
-      // Prevent duplicate notifications by checking if one exists
-      const exists = await this.prisma.notification.findFirst({
+      // Find all upcoming bookings starting in next 30 mins that haven't been reminded yet
+      const bookings = await this.prisma.booking.findMany({
         where: {
-          recipientId: b.bookedById,
-          type: 'BookingReminder',
-          message: { contains: b.id },
+          status: BookingStatus.Upcoming,
+          startTime: { lte: reminderTime, gt: now },
         },
+        include: { asset: true },
       });
 
-      if (!exists) {
-        await this.prisma.notification.create({
-          data: {
+      for (const b of bookings) {
+        // Prevent duplicate notifications by checking if one exists
+        const exists = await this.prisma.notification.findFirst({
+          where: {
             recipientId: b.bookedById,
             type: 'BookingReminder',
-            message: `Your booking for ${b.asset.name} is starting in less than 30 minutes! (Ref: ${b.id})`,
+            message: { contains: b.id },
           },
         });
+
+        if (!exists) {
+          await this.prisma.notification.create({
+            data: {
+              recipientId: b.bookedById,
+              type: 'BookingReminder',
+              message: `Your booking for ${b.asset.name} is starting in less than 30 minutes! (Ref: ${b.id})`,
+            },
+          });
+        }
       }
+    } catch (err) {
+      console.warn('Unable to dispatch booking reminders (Database offline).');
     }
   }
 }
