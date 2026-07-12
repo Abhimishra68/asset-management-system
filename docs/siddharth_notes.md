@@ -22,3 +22,5 @@ The AssetFlow platform is designed as an N-tier system separating presentation, 
 ## Allocation Conflicts and Prevention Rules
 - Allocation checks perform queries checking for active statuses.
 - Double-allocation is explicitly prevented by checking that status is 'Available' prior to execution.
+
+- Documentation: Detail role privileges for Admin level users.
