@@ -16,6 +16,8 @@ import { Maintenance } from './pages/maintenance/Maintenance';
 import { Audits } from './pages/audits/Audits';
 import { Analytics } from './pages/analytics/Analytics';
 
+import { ActivityLogs } from './pages/activity-logs/ActivityLogs';
+
 // Stub components for remaining routing endpoints
 const StubPage = ({ title }: { title: string }) => (
   <div className="p-6 border border-slate-800 bg-slate-900/20 rounded-2xl">
@@ -63,6 +65,7 @@ function App() {
           <Route path="maintenance" element={<Maintenance />} />
           <Route path="audits" element={<Audits />} />
           <Route path="analytics" element={<Analytics />} />
+          <Route path="activity-logs" element={<ActivityLogs />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

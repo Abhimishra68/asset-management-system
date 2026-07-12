@@ -18,7 +18,8 @@ import {
   Menu,
   X,
   User,
-  Check
+  Check,
+  History
 } from 'lucide-react';
 
 export const DashboardShell: React.FC = () => {
@@ -89,6 +90,7 @@ export const DashboardShell: React.FC = () => {
     { name: 'Org Setup', path: '/org', icon: Building2, roles: [Role.Admin] },
     { name: 'Audits', path: '/audits', icon: ShieldCheck, roles: [Role.Admin] },
     { name: 'Analytics', path: '/analytics', icon: BarChart3, roles: [Role.Admin, Role.AssetManager] },
+    { name: 'Activity Logs', path: '/activity-logs', icon: History, roles: [Role.Admin] },
   ];
 
   const filteredNavItems = navItems.filter(item => user && item.roles.includes(user.role));
