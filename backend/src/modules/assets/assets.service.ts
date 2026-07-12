@@ -382,6 +382,42 @@ export class AssetsService {
   }
 
   /**
+   * List all transfer requests with resolved asset and employee details
+   */
+  async listTransfers() {
+    const transfers = await this.prisma.transferRequest.findMany({
+      orderBy: { createdAt: 'desc' },
+    });
+
+    const assetIds = transfers.map(t => t.assetId);
+    const employeeIds = Array.from(new Set(
+      transfers.flatMap(t => [t.fromHolderId, t.toHolderId, t.requestedBy])
+    ));
+
+    const [assets, employees] = await Promise.all([
+      this.prisma.asset.findMany({
+        where: { id: { in: assetIds } },
+        select: { id: true, name: true, assetTag: true }
+      }),
+      this.prisma.employee.findMany({
+        where: { id: { in: employeeIds } },
+        select: { id: true, name: true, email: true }
+      })
+    ]);
+
+    const assetMap = new Map(assets.map(a => [a.id, a]));
+    const employeeMap = new Map(employees.map(e => [e.id, e]));
+
+    return transfers.map(t => ({
+      ...t,
+      asset: assetMap.get(t.assetId) || null,
+      fromHolder: employeeMap.get(t.fromHolderId) || null,
+      toHolder: employeeMap.get(t.toHolderId) || null,
+      requestedByUser: employeeMap.get(t.requestedBy) || null,
+    }));
+  }
+
+  /**
    * Automated cron job to mark active allocations past expected return date as Overdue
    */
   @Cron('0 */15 * * * *')

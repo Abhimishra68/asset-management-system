@@ -17,12 +17,13 @@ import { Audits } from './pages/audits/Audits';
 import { Analytics } from './pages/analytics/Analytics';
 
 import { ActivityLogs } from './pages/activity-logs/ActivityLogs';
+import { TransferRequests } from './pages/transfers/TransferRequests';
 
 // Stub components for remaining routing endpoints
 const StubPage = ({ title }: { title: string }) => (
-  <div className="p-6 border border-slate-800 bg-slate-900/20 rounded-2xl">
+  <div className="p-6 border border-slate-850 bg-slate-900/20 rounded-2xl">
     <h2 className="text-xl font-bold mb-2">{title}</h2>
-    <p className="text-slate-400">This module is scheduled for implementation in a later phase. Core Phase 1 (Foundation) database scaffolding is active.</p>
+    <p className="text-slate-405 font-medium">This module is scheduled for implementation in a later phase.</p>
   </div>
 );
 
@@ -61,6 +62,14 @@ function App() {
             } 
           />
           <Route path="assets/:id" element={<AssetDetail />} />
+          <Route 
+            path="transfers" 
+            element={
+              <ProtectedRoute allowedRoles={[Role.Admin, Role.AssetManager, Role.DepartmentHead]}>
+                <TransferRequests />
+              </ProtectedRoute>
+            } 
+          />
           <Route path="bookings" element={<Bookings />} />
           <Route path="maintenance" element={<Maintenance />} />
           <Route path="audits" element={<Audits />} />

@@ -30,6 +30,12 @@ export class AssetsController {
     return this.assetsService.listAssets(search, categoryId, status, location, limit ? Number(limit) : 10, cursorId);
   }
 
+  @Get('transfers')
+  @Roles(Role.Admin, Role.AssetManager, Role.DepartmentHead)
+  async listTransfers() {
+    return this.assetsService.listTransfers();
+  }
+
   @Get(':id')
   async getAsset(@Param('id') id: string) {
     return this.assetsService.getAsset(id);

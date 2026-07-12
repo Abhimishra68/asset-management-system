@@ -19,7 +19,8 @@ import {
   X,
   User,
   Check,
-  History
+  History,
+  ArrowLeftRight
 } from 'lucide-react';
 
 export const DashboardShell: React.FC = () => {
@@ -87,6 +88,7 @@ export const DashboardShell: React.FC = () => {
     { name: 'Assets', path: '/assets', icon: Package, roles: [Role.Admin, Role.AssetManager, Role.DepartmentHead, Role.Employee] },
     { name: 'Bookings', path: '/bookings', icon: Calendar, roles: [Role.Admin, Role.AssetManager, Role.DepartmentHead, Role.Employee] },
     { name: 'Maintenance', path: '/maintenance', icon: Wrench, roles: [Role.Admin, Role.AssetManager, Role.DepartmentHead, Role.Employee] },
+    { name: 'Transfer Requests', path: '/transfers', icon: ArrowLeftRight, roles: [Role.Admin, Role.AssetManager, Role.DepartmentHead] },
     { name: 'Org Setup', path: '/org', icon: Building2, roles: [Role.Admin] },
     { name: 'Audits', path: '/audits', icon: ShieldCheck, roles: [Role.Admin] },
     { name: 'Analytics', path: '/analytics', icon: BarChart3, roles: [Role.Admin, Role.AssetManager] },
