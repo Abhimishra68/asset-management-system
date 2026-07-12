@@ -1,64 +1,74 @@
-export enum Role {
-  Employee = 'Employee',
-  DepartmentHead = 'DepartmentHead',
-  AssetManager = 'AssetManager',
-  Admin = 'Admin',
-}
+export const Role = {
+  Employee: 'Employee',
+  DepartmentHead: 'DepartmentHead',
+  AssetManager: 'AssetManager',
+  Admin: 'Admin',
+} as const;
+export type Role = typeof Role[keyof typeof Role];
 
-export enum Status {
-  Active = 'Active',
-  Inactive = 'Inactive',
-}
+export const Status = {
+  Active: 'Active',
+  Inactive: 'Inactive',
+} as const;
+export type Status = typeof Status[keyof typeof Status];
 
-export enum AssetStatus {
-  Available = 'Available',
-  Allocated = 'Allocated',
-  Reserved = 'Reserved',
-  UnderMaintenance = 'UnderMaintenance',
-  Lost = 'Lost',
-  Retired = 'Retired',
-  Disposed = 'Disposed',
-}
+export const AssetStatus = {
+  Available: 'Available',
+  Allocated: 'Allocated',
+  Reserved: 'Reserved',
+  UnderMaintenance: 'UnderMaintenance',
+  Lost: 'Lost',
+  Retired: 'Retired',
+  Disposed: 'Disposed',
+} as const;
+export type AssetStatus = typeof AssetStatus[keyof typeof AssetStatus];
 
-export enum AllocationStatus {
-  Active = 'Active',
-  Returned = 'Returned',
-  Overdue = 'Overdue',
-}
+export const AllocationStatus = {
+  Active: 'Active',
+  Returned: 'Returned',
+  Overdue: 'Overdue',
+} as const;
+export type AllocationStatus = typeof AllocationStatus[keyof typeof AllocationStatus];
 
-export enum TransferStatus {
-  Requested = 'Requested',
-  Approved = 'Approved',
-  Rejected = 'Rejected',
-  Completed = 'Completed',
-}
+export const TransferStatus = {
+  Requested: 'Requested',
+  Approved: 'Approved',
+  Rejected: 'Rejected',
+  Completed: 'Completed',
+} as const;
+export type TransferStatus = typeof TransferStatus[keyof typeof TransferStatus];
 
-export enum BookingStatus {
-  Upcoming = 'Upcoming',
-  Ongoing = 'Ongoing',
-  Completed = 'Completed',
-  Cancelled = 'Cancelled',
-}
+export const BookingStatus = {
+  Upcoming: 'Upcoming',
+  Ongoing: 'Ongoing',
+  Completed: 'Completed',
+  Cancelled: 'Cancelled',
+} as const;
+export type BookingStatus = typeof BookingStatus[keyof typeof BookingStatus];
 
-export enum MaintenanceStatus {
-  Pending = 'Pending',
-  Approved = 'Approved',
-  Rejected = 'Rejected',
-  TechnicianAssigned = 'TechnicianAssigned',
-  InProgress = 'InProgress',
-  Resolved = 'Resolved',
-}
+export const MaintenanceStatus = {
+  Pending: 'Pending',
+  Approved: 'Approved',
+  Rejected: 'Rejected',
+  TechnicianAssigned: 'TechnicianAssigned',
+  InProgress: 'InProgress',
+  Resolved: 'Resolved',
+} as const;
+export type MaintenanceStatus = typeof MaintenanceStatus[keyof typeof MaintenanceStatus];
 
-export enum AuditCycleStatus {
-  Open = 'Open',
-  Closed = 'Closed',
-}
+export const AuditCycleStatus = {
+  Open: 'Open',
+  Closed: 'Closed',
+} as const;
+export type AuditCycleStatus = typeof AuditCycleStatus[keyof typeof AuditCycleStatus];
 
-export enum AuditResult {
-  Verified = 'Verified',
-  Missing = 'Missing',
-  Damaged = 'Damaged',
-}
+export const AuditResult = {
+  Verified: 'Verified',
+  Missing: 'Missing',
+  Damaged: 'Damaged',
+} as const;
+export type AuditResult = typeof AuditResult[keyof typeof AuditResult];
+
 
 // DTO Interfaces
 export interface CreateAssetDto {
