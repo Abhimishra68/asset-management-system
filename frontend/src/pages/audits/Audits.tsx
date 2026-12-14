@@ -78,10 +78,10 @@ export const Audits: React.FC = () => {
 
   const fetchStaticData = async () => {
     try {
-      const depts = await apiFetch('/departments');
+      const depts = await apiFetch('/org/departments');
       setDepartments(depts || []);
       
-      const emps = await apiFetch('/employees');
+      const emps = await apiFetch('/org/employees');
       setEmployees(emps || []);
     } catch (e) {
       console.error(e);

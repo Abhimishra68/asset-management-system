@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { PrismaClient, Role, Status, AssetStatus, AllocationStatus, BookingStatus, MaintenanceStatus } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 
